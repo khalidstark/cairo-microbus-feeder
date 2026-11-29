@@ -2,19 +2,29 @@
  * Loaded lazily from a CDN only when the user presses "Verify exact". Pure client side: no server. */
 (function (root) {
 'use strict';
-const HIGHS_VER = '1.16.0', HIGHS_BASE = 'https://cdn.jsdelivr.net/npm/highs@' + HIGHS_VER + '/build/';
+/* Self-hosted, version-pinned (web/vendor/README.md). Both files are hash-checked before use; on mismatch or failure the app falls back to CLIPPER only. */
+const HIGHS_BASE = 'vendor/highs/', HIGHS_SHA = { 'highs.js': '4e21caba96b452eb70c7796779082b7997727850a468d8ce5b0a3ee82e030e6e', 'highs.wasm': '69a85477acde13876c8fe83357959724e795abdfd144af0531f920d41b5f813e' };
 let _h = null;
 const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+async function sha256hex(buf) { const d = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(d)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+async function fetchVerified(name) {
+  const r = await fetch(HIGHS_BASE + name, { cache: 'force-cache' }); if (!r.ok) throw new Error('could not load ' + name);
+  const buf = await r.arrayBuffer();
+  if ((await sha256hex(buf)) !== HIGHS_SHA[name]) throw new Error('integrity check failed for ' + name + '; exact solver disabled');
+  return buf;
+}
 function loadHighs(factoryOverride, locate) {
   if (_h) return _h;
   _h = (async () => {
-    let factory = factoryOverride;
-    if (!factory) {
-      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = HIGHS_BASE + 'highs.js'; s.onload = res; s.onerror = () => rej(new Error('highs.js failed to load')); document.head.appendChild(s); });
-      factory = root.Module || root.Highs || root.highs;
-    }
-    return factory({ locateFile: locate || ((f) => HIGHS_BASE + f) });
+    if (factoryOverride) return factoryOverride({ locateFile: locate });
+    const [js, wasm] = await Promise.all([fetchVerified('highs.js'), fetchVerified('highs.wasm')]);
+    const url = URL.createObjectURL(new Blob([js], { type: 'text/javascript' }));
+    await new Promise((res, rej) => { const s = document.createElement('script'); s.src = url; s.onload = res; s.onerror = () => rej(new Error('highs.js failed to run')); document.head.appendChild(s); });
+    URL.revokeObjectURL(url);
+    const wurl = URL.createObjectURL(new Blob([wasm], { type: 'application/wasm' }));
+    return root.Module({ wasmBinary: new Uint8Array(wasm), locateFile: (f) => (f.endsWith('.wasm') ? wurl : HIGHS_BASE + f) });
   })();
+  _h.catch(() => { _h = null; });
   return _h;
 }
 function buildLP(inst, P, C) {
