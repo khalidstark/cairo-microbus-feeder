@@ -10,8 +10,8 @@ tabs = []
 for k, m in enumerate(MULT):
     F = demand.flows(b0 * m, attr="cal")
     T, dn, direct = F["T"], F["dn"], F["direct"]; tot = T.sum()
-    inband_all = (dn >= 1500) & (dn <= 3000)
-    res["validation"][str(m)] = dict(beta=b0*m, share_band_all=float(T[inband_all].sum()/tot), share_band_notdirect=float(T[F["inband"]].sum()/tot),
+    inband_all = (dn >= 1500) & (dn <= 3000); eu = (F['d'] >= 1500) & (F['d'] <= 3000)
+    res["validation"][str(m)] = dict(beta=b0*m, share_band_all=float(T[inband_all].sum()/tot), share_euclid_1p5_3_all=float(T[eu].sum()/tot), row_sum_check=None, share_band_notdirect=float(T[F["inband"]].sum()/tot),
         mean_euclid_km=float((T*F["d"]).sum()/tot/1000), share_direct=float(T[direct].sum()/tot))
     P = demand.pairs(F); P["k"] = k; tabs.append(P); print(m, res["validation"][str(m)], len(P), flush=True)
     if m == 1.0:   # trip length histogram for validation vs survey

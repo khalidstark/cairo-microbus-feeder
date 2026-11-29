@@ -3,7 +3,7 @@ import numpy as np, pandas as pd, json
 from scipy import sparse
 from scipy.spatial import cKDTree
 from common import *
-RMAX = 10000.0
+RMAX = 15000.0
 _cache = {}
 def load():
     if "d" in _cache: return _cache["d"]
@@ -21,7 +21,7 @@ def load():
         a = Cr[i[sl]]; b = XrC[j[sl]]
         direct[sl] = np.asarray(a.multiply(b).sum(1)).ravel() > 0
     _cache["d"] = (cl, gr, i, j, d.astype(float), direct); return _cache["d"]
-def fit_flows(beta, kind="exp", Dattr=None, O=None, iters=60, d_floor=250.0):
+def fit_flows(beta, kind="exp", Dattr=None, O=None, iters=120, d_floor=250.0):
     cl, gr, i, j, d, direct = load()
     dd = np.maximum(d, d_floor) / 1000.0
     f = np.exp(-beta * dd) if kind == "exp" else dd ** (-beta)
@@ -30,10 +30,8 @@ def fit_flows(beta, kind="exp", Dattr=None, O=None, iters=60, d_floor=250.0):
     A = np.maximum(A, 1e-9)
     Dj = A / A.sum() * O.sum()           # destination totals balanced to total origins
     a = np.ones(len(cl)); b = np.ones(len(gr))
-    for _ in range(iters):
-        den = np.bincount(j, weights=b[i] * Dj[i] * f, minlength=len(cl)); a = O / np.maximum(den, 1e-12)
-        den2 = np.bincount(i, weights=a[j] * O[j] * f, minlength=len(gr)); b = 1.0 / np.maximum(den2, 1e-12)
-    # T_ij = a_i O_i b_j D_j f
-    T = a[j] * O[j] * b[i] * Dj[i] * f
-    # scale so that sum_j T_ij = O_i exactly (IPF residual)
+    for _ in range(iters):                       # Furness: T_ij = a_i b_j f_ij, row sums O_i, column sums D_j
+        den = np.bincount(j, weights=b[i] * f, minlength=len(cl)); a = O / np.maximum(den, 1e-12)
+        den2 = np.bincount(i, weights=a[j] * f, minlength=len(gr)); b = Dj / np.maximum(den2, 1e-12)
+    T = a[j] * b[i] * f
     return T, (cl, gr, i, j, d, direct)

@@ -13,17 +13,17 @@ xs = Zb.x.values; Fm = B.reindex(xs)[fc].values; km = KM.reindex(xs).values; ret
 top20 = np.zeros(len(xs), bool); top20[np.argsort(-Zb.rides_day.values)[:20]] = True
 def tri(a, m, b): return rng.triangular(a, m, b, N)
 D = dict(beta_mult=np.exp(rng.uniform(np.log(0.7), np.log(3.0), N)), load_factor=rng.uniform(0.5, 0.9, N), turnover=rng.uniform(1.5, 2.5, N), capture=tri(0.01, 0.05, 0.15),
-         capex=tri(18800, 26900, 43000), life_m=tri(9, 24, 48), theft=tri(0.03, 0.10, 0.40), ops=tri(450, 800, 1500), umax=tri(3.5, 6.0, 10.0), peak_share=rng.uniform(0.09, 0.16, N),
-         fare_mult=rng.uniform(0.8, 2.0, N), zone_opex=tri(800, 1500, 3000), reb_per_ride=tri(2, 5, 10))
+         capex=tri(18800, 26900, 43000), life_m=tri(9, 24, 48), theft=tri(0.03, 0.10, 0.40), ops=tri(450, 800, 1500), umax=tri(4.0, 8.0, 12.0), peak_share=rng.uniform(0.09, 0.16, N),
+         fare_mult=rng.uniform(0.8, 2.0, N), zone_opex=tri(800, 1500, 3000), reb_per_ride=tri(0, 2, 6), elasticity=tri(0.5, 1.2, 2.0), eligible=rng.uniform(0.5, 1.0, N))
 def interp(bm):
     w = np.log(bm); k = int(np.clip(np.searchsorted(lm, w) - 1, 0, len(lm) - 2)); a = (w - lm[k]) / (lm[k+1] - lm[k])
     return np.exp((1 - a) * np.log(Fm[:, k] + 1e-9) + a * np.log(Fm[:, k+1] + 1e-9))
 rows = []; zprof = np.zeros((N, len(xs)), dtype=np.float32)
 for n in range(N):
     p = dict(econ.BASE); p.update(capex=D["capex"][n], life_m=D["life_m"][n], theft=D["theft"][n], ops=D["ops"][n], umax=D["umax"][n], peak_share=D["peak_share"][n], fare_mult=D["fare_mult"][n],
-                                  zone_opex_month=D["zone_opex"][n], reb_per_ride=D["reb_per_ride"][n])
+                                  zone_opex_month=D["zone_opex"][n], reb_per_ride=D["reb_per_ride"][n], elasticity=D["elasticity"][n])
     f = interp(D["beta_mult"][n]) * (D["load_factor"][n] * D["turnover"][n] / (0.7 * 2.0))
-    rides = f * D["capture"][n] * (1 + ret)
+    rides = f * D["capture"][n] * D["fare_mult"][n] ** (-D["elasticity"][n]) * D["eligible"][n] * (1 + ret)
     for i in range(len(xs)):
         r_ = rides[i]
         zprof[n, i] = econ.zone_econ(r_, km[i], p)["profit_month"] if r_ >= 0.5 else -1e9

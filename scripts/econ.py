@@ -7,9 +7,9 @@ def a(k, which="value"): return A[k][which]
 BASE = dict(
     capex=a("vehicle_capex_egp"), life_m=a("vehicle_life_months"), swap=a("battery_swap_cost_per_swap_egp"), ops=a("ops_cost_per_vehicle_month_egp"),
     ins=a("insurance_per_vehicle_month_egp"), overhead=a("central_overhead_per_vehicle_month_egp"), theft=a("theft_loss_rate_annual"),
-    unlock=a("fare_unlock_egp"), per_min=a("fare_per_min_egp"), realised=a("realised_fare_factor"), fee=0.05,
+    unlock=a("fare_unlock_egp"), per_min=a("fare_per_min_egp"), realised=a("realised_fare_factor"), fee=0.03,
     hub_capex=a("station_hub_capex_egp"), speed_kmh=15.0, extra_min=8.0, peak_share=0.12, block=0.10, unavail=0.15,
-    swaps_per_day=1/3.0, van_km_cost=12.0, van_cap=12, capture=0.05, fare_mult=1.0, umax=6.0, reb_per_ride=5.0, zone_opex_month=1500.0)
+    swaps_per_day=1/3.0, van_km_cost=12.0, van_cap=12, capture=0.05, fare_mult=1.0, umax=8.0, reb_per_ride=2.0, elasticity=1.2, zone_opex_month=1500.0)
 def erlang_b(c, load):
     b = 1.0
     for k in range(1, c + 1): b = load * b / (k + load * b)

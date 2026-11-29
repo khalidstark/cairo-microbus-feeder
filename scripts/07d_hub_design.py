@@ -12,7 +12,7 @@ def per_x_from_pairs(col="f2"):
     g = PT.assign(w=PT[col]).groupby("x").apply(lambda s: pd.Series(dict(band=s.w.sum(), km=np.average(s.dn, weights=s.w + 1e-9) / 1000))).reset_index()
     return g
 def zones_table(g, p, cap=None):
-    cap = p["capture"] if cap is None else cap
+    cap = (p["capture"] if cap is None else cap) * p["fare_mult"] ** (-p["elasticity"])
     rows = []
     for _, r in g.iterrows():
         rides = r.band * cap * (1 + cl.ret.values[int(r.x)])

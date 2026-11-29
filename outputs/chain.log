@@ -1,0 +1,235 @@
+0.5 {'beta': 0.07641306465851151, 'share_band_all': 0.04784545969696857, 'share_euclid_1p5_3_all': 0.07583478676395683, 'row_sum_check': None, 'share_band_notdirect': 0.030940274843508225, 'mean_euclid_km': 8.253073112462348, 'share_direct': 0.14966921056492571} 60136
+0.75 {'beta': 0.11461959698776727, 'share_band_all': 0.056894160591298856, 'share_euclid_1p5_3_all': 0.08851082746715669, 'row_sum_check': None, 'share_band_notdirect': 0.036960709492674985, 'mean_euclid_km': 7.874126893025209, 'share_direct': 0.15565115048702619} 60136
+1.0 {'beta': 0.15282612931702302, 'share_band_all': 0.06662270303524818, 'share_euclid_1p5_3_all': 0.10177366108236618, 'row_sum_check': None, 'share_band_notdirect': 0.043447316081138325, 'mean_euclid_km': 7.510919101934862, 'share_direct': 0.1616984473188689} 60136
+1.5 {'beta': 0.22923919397553455, 'share_band_all': 0.08735382364896509, 'share_euclid_1p5_3_all': 0.12885354292043402, 'row_sum_check': None, 'share_band_notdirect': 0.05729734719781772, 'mean_euclid_km': 6.849982296799338, 'share_direct': 0.17364633167171753} 60136
+2.5 {'beta': 0.38206532329255755, 'share_band_all': 0.12821923004584934, 'share_euclid_1p5_3_all': 0.1775191972469059, 'row_sum_check': None, 'share_band_notdirect': 0.08464484220431286, 'mean_euclid_km': 5.844128258049876, 'share_direct': 0.19502943679761553} 60136
+4.0 {'beta': 0.6113045172680921, 'share_band_all': 0.17392740550295402, 'share_euclid_1p5_3_all': 0.22277433766657267, 'row_sum_check': None, 'share_band_notdirect': 0.11536851229652367, 'mean_euclid_km': 4.98887687233008, 'share_direct': 0.21836470664818067} 60136
+60136
+/Users/khalid/projects/cairo-microbus-feeder/scripts/07b_optimize.py:44: RuntimeWarning: invalid value encountered in scalar divide
+  capex=float(ev.capex.sum()), mean_rides_veh_day=float(ev.rides_day.sum()/ev.vehicles.sum()), zones_profitable=int((ev.profit_month > 0).sum()))
+pairs 4132 X 150 Y 1079
+profit MILP {'status': 0, 'success': True, 'time': 0.1383960247039795, 'gap': 0.0, 'obj': -0.0}
+{'time_s': 0.1383960247039795, 'gap': 0.0, 'obj_month': -0.0, 'n_x': 0, 'n_y': 0, 'status': 0, 'eval': {'zones': 0, 'vehicles': 0, 'rides_day': 0.0, 'profit_month': 0.0, 'capex': 0.0, 'mean_rides_veh_day': nan, 'zones_profitable': 0}}
+{'budget': 2000000.0, 'milp_rides': 161.31386866005863, 'gap': 0.03904333750821652, 'time_s': 60.014808654785156, 'greedy_top_x_rides': 71.11939959121895, 'random_rides': 18.99910294416661, 'n_x': 9, 'n_y': 12}
+{'budget': 5000000.0, 'milp_rides': 459.6079933807539, 'gap': 0.0, 'time_s': 8.649647951126099, 'greedy_top_x_rides': 190.21766052274612, 'random_rides': 86.90312690559408, 'n_x': 19, 'n_y': 31}
+{'budget': 10000000.0, 'milp_rides': 922.6339308945511, 'gap': 3.264006840339121e-05, 'time_s': 0.42648816108703613, 'greedy_top_x_rides': 399.36536050991236, 'random_rides': 278.9965300627151, 'n_x': 32, 'n_y': 68}
+{'budget': 20000000.0, 'milp_rides': 1548.8475836431328, 'gap': 9.903599786029071e-05, 'time_s': 10.00795602798462, 'greedy_top_x_rides': 648.2245431810304, 'random_rides': 867.273983370839, 'n_x': 65, 'n_y': 150}
+{'budget': 40000000.0, 'milp_rides': 2486.1825279110776, 'gap': 0.0007155099331230274, 'time_s': 60.02255630493164, 'greedy_top_x_rides': 648.2245431810304, 'random_rides': 2111.535213636087, 'n_x': 119, 'n_y': 340}
+HighsMipSolverData::transformNewIntegerFeasibleSolution tmpSolver.run();
+{'budget': 1000000.0, 'milp_profit_month': 36706.51489473398, 'milp_zones': 3, 'gap': 0.0, 'time_s': 0.005220890045166016, 'rides_day': 271.34643978066913, 'greedy_throughput': np.float64(10533.24215131306), 'greedy_demand': np.float64(33147.252176692695), 'random': -66469.7998670582}
+{'budget': 2000000.0, 'milp_profit_month': 67731.45542687691, 'milp_zones': 7, 'gap': 0.0, 'time_s': 0.024424076080322266, 'rides_day': 547.3285900993656, 'greedy_throughput': np.float64(37349.57360886874), 'greedy_demand': np.float64(66198.65292131453), 'random': -129988.79580639876}
+{'budget': 5000000.0, 'milp_profit_month': 141131.34692088733, 'milp_zones': 23, 'gap': 0.0, 'time_s': 0.015943050384521484, 'rides_day': 1324.2640125975008, 'greedy_throughput': np.float64(85297.15929606816), 'greedy_demand': np.float64(129668.01853510193), 'random': -313750.0455386132}
+{'budget': 10000000.0, 'milp_profit_month': 188490.02068057153, 'milp_zones': 51, 'gap': 0.0, 'time_s': 0.002187013626098633, 'rides_day': 2294.163181526235, 'greedy_throughput': np.float64(67979.7068560335), 'greedy_demand': np.float64(178114.0302113889), 'random': -627986.3780520573}
+{'budget': 20000000.0, 'milp_profit_month': 188490.02068057153, 'milp_zones': 51, 'gap': 0.0, 'time_s': 0.002238035202026367, 'rides_day': 2294.163181526235, 'greedy_throughput': np.float64(-297088.72634717927), 'greedy_demand': np.float64(-114988.94016600699), 'random': -1236905.5601132563}
+{'budget': 40000000.0, 'milp_profit_month': 188490.02068057153, 'milp_zones': 51, 'gap': 0.0, 'time_s': 0.0022089481353759766, 'rides_day': 2294.163181526235, 'greedy_throughput': np.float64(-1426238.182233629), 'greedy_demand': np.float64(-1263610.51462737), 'random': -2478761.0174470055}
+calibrated_beta_jobs_pop_poi {'beta': 0.15282612931702302, 'total_rides_day': 7513.982586007446, 'n_profitable': 51, 'profit_month': 188843.92192683375, 'jaccard_profitable_vs_base': 1.0, 'top20_overlap': 1.0}
+no_calibration_uniform_attraction_beta0.5 {'beta': 0.5, 'total_rides_day': 3325.1332079707304, 'n_profitable': 13, 'profit_month': 41544.93040454572, 'jaccard_profitable_vs_base': 0.18518518518518517, 'top20_overlap': 0.4}
+no_calibration_assumed_poi_weights_beta0.5 {'beta': 0.5, 'total_rides_day': 15374.904487393596, 'n_profitable': 158, 'profit_month': 704900.0304494783, 'jaccard_profitable_vs_base': 0.31446540880503143, 'top20_overlap': 0.85}
+calibrated_beta_pop_only_attraction {'beta': 0.15282612931702302, 'total_rides_day': 6739.613330438549, 'n_profitable': 48, 'profit_month': 179260.88659359104, 'jaccard_profitable_vs_base': 0.8333333333333334, 'top20_overlap': 0.85}
+{
+ "base_all_x": {
+  "n_candidates": 994,
+  "n_profitable": 51,
+  "profit_if_all_profitable": 188490.02068057153,
+  "rides_day_profitable": 2294.163181526235,
+  "vehicles_profitable": 313,
+  "capex_profitable": 9184700.0,
+  "total_rides_all": 7513.982586007446
+ },
+ "unconstrained": {
+  "profit": 188490.02068057153,
+  "gap": 0.0,
+  "time_s": 0.0016579627990722656,
+  "n": 51
+ },
+ "ablation": {
+  "calibrated_beta_jobs_pop_poi": {
+   "beta": 0.15282612931702302,
+   "total_rides_day": 7513.982586007446,
+   "n_profitable": 51,
+   "profit_month": 188843.92192683375,
+   "jaccard_profitable_vs_base": 1.0,
+   "top20_overlap": 1.0
+  },
+  "no_calibration_uniform_attraction_beta0.5": {
+   "beta": 0.5,
+   "total_rides_day": 3325.1332079707304,
+   "n_profitable": 13,
+   "profit_month": 41544.93040454572,
+   "jaccard_profitable_vs_base": 0.18518518518518517,
+   "top20_overlap": 0.4
+  },
+  "no_calibration_assumed_poi_weights_beta0.5": {
+   "beta": 0.5,
+   "total_rides_day": 15374.904487393596,
+   "n_profitable": 158,
+   "profit_month": 704900.0304494783,
+   "jaccard_profitable_vs_base": 0.31446540880503143,
+   "top20_overlap": 0.85
+  },
+  "calibrated_beta_pop_only_attraction": {
+   "beta": 0.15282612931702302,
+   "total_rides_day": 6739.613330438549,
+   "n_profitable": 48,
+   "profit_month": 179260.88659359104,
+   "jaccard_profitable_vs_base": 0.8333333333333334,
+   "top20_overlap": 0.85
+  }
+ },
+ "interchange_rank_sensitivity": {
+  "base LF0.7 no cap": 1.0,
+  "base LF0.7 no cap_top20_overlap": 1.0,
+  "LF0.5": 1.0,
+  "LF0.5_top20_overlap": 1.0,
+  "LF0.9": 1.0,
+  "LF0.9_top20_overlap": 1.0,
+  "veh/h cap 30 per route-dir": 0.9990002463726946,
+  "veh/h cap 30 per route-dir_top20_overlap": 0.85
+ }
+}
+{'budget': 1000000.0, 'milp_profit_month': 108246.2073456852, 'milp_zones': 5, 'gap': 0.0, 'time_s': 0.016718149185180664, 'rides_day': 249.4245807186898, 'greedy_throughput': np.float64(66681.57958476235), 'greedy_demand': np.float64(102959.62720215293), 'random': -57124.60080202421}
+{'budget': 2000000.0, 'milp_profit_month': 201555.70036787615, 'milp_zones': 12, 'gap': 0.0, 'time_s': 0.02572488784790039, 'rides_day': 480.7960672187443, 'greedy_throughput': np.float64(143190.6630445047), 'greedy_demand': np.float64(192172.297885517), 'random': -110499.98985992739}
+{'budget': 5000000.0, 'milp_profit_month': 373275.63698878704, 'milp_zones': 37, 'gap': 0.0, 'time_s': 0.003493785858154297, 'rides_day': 1056.644521480602, 'greedy_throughput': np.float64(268752.238201336), 'greedy_demand': np.float64(370337.04245556524), 'random': -283827.38801670016}
+{'budget': 10000000.0, 'milp_profit_month': 425206.18935879634, 'milp_zones': 62, 'gap': 0.0, 'time_s': 0.0021359920501708984, 'rides_day': 1448.6329235295168, 'greedy_throughput': np.float64(249972.18450820696), 'greedy_demand': np.float64(397945.88888025034), 'random': -565366.424705042}
+{'budget': 20000000.0, 'milp_profit_month': 425206.18935879634, 'milp_zones': 62, 'gap': 0.0, 'time_s': 0.002061128616333008, 'rides_day': 1448.6329235295168, 'greedy_throughput': np.float64(-164491.28002270882), 'greedy_demand': np.float64(35357.0325140308), 'random': -1119196.865889869}
+{'budget': 40000000.0, 'milp_profit_month': 425206.18935879634, 'milp_zones': 62, 'gap': 0.0, 'time_s': 0.0021200180053710938, 'rides_day': 1448.6329235295168, 'greedy_throughput': np.float64(-1341426.6870482417), 'greedy_demand': np.float64(-1230580.8428904023), 'random': -2208551.491763243}
+calibrated_beta_jobs_pop_poi {'beta': 0.15282612931702302, 'total_rides_day': 4238.093900197322, 'n_profitable': 62, 'profit_month': 425580.30229850445, 'jaccard_profitable_vs_base': 1.0, 'top20_overlap': 1.0}
+no_calibration_uniform_attraction_beta0.5 {'beta': 0.5, 'total_rides_day': 1866.0954075875934, 'n_profitable': 29, 'profit_month': 122053.74441112057, 'jaccard_profitable_vs_base': 0.3188405797101449, 'top20_overlap': 0.4}
+no_calibration_assumed_poi_weights_beta0.5 {'beta': 0.5, 'total_rides_day': 8736.74044214507, 'n_profitable': 218, 'profit_month': 1631859.0504210764, 'jaccard_profitable_vs_base': 0.2785388127853881, 'top20_overlap': 0.85}
+calibrated_beta_pop_only_attraction {'beta': 0.15282612931702302, 'total_rides_day': 3797.60448832509, 'n_profitable': 60, 'profit_month': 398117.7442964659, 'jaccard_profitable_vs_base': 0.8208955223880597, 'top20_overlap': 0.85}
+{
+ "base_all_x": {
+  "n_candidates": 901,
+  "n_profitable": 62,
+  "profit_if_all_profitable": 425206.18935879634,
+  "rides_day_profitable": 1448.6329235295168,
+  "vehicles_profitable": 251,
+  "capex_profitable": 7681900.0,
+  "total_rides_all": 4238.093900197322
+ },
+ "unconstrained": {
+  "profit": 425206.18935879634,
+  "gap": 0.0,
+  "time_s": 0.0015721321105957031,
+  "n": 62
+ },
+ "ablation": {
+  "calibrated_beta_jobs_pop_poi": {
+   "beta": 0.15282612931702302,
+   "total_rides_day": 4238.093900197322,
+   "n_profitable": 62,
+   "profit_month": 425580.30229850445,
+   "jaccard_profitable_vs_base": 1.0,
+   "top20_overlap": 1.0
+  },
+  "no_calibration_uniform_attraction_beta0.5": {
+   "beta": 0.5,
+   "total_rides_day": 1866.0954075875934,
+   "n_profitable": 29,
+   "profit_month": 122053.74441112057,
+   "jaccard_profitable_vs_base": 0.3188405797101449,
+   "top20_overlap": 0.4
+  },
+  "no_calibration_assumed_poi_weights_beta0.5": {
+   "beta": 0.5,
+   "total_rides_day": 8736.74044214507,
+   "n_profitable": 218,
+   "profit_month": 1631859.0504210764,
+   "jaccard_profitable_vs_base": 0.2785388127853881,
+   "top20_overlap": 0.85
+  },
+  "calibrated_beta_pop_only_attraction": {
+   "beta": 0.15282612931702302,
+   "total_rides_day": 3797.60448832509,
+   "n_profitable": 60,
+   "profit_month": 398117.7442964659,
+   "jaccard_profitable_vs_base": 0.8208955223880597,
+   "top20_overlap": 0.85
+  }
+ },
+ "interchange_rank_sensitivity": {
+  "base LF0.7 no cap": 1.0,
+  "base LF0.7 no cap_top20_overlap": 1.0,
+  "LF0.5": 1.0,
+  "LF0.5_top20_overlap": 1.0,
+  "LF0.9": 1.0,
+  "LF0.9_top20_overlap": 1.0,
+  "veh/h cap 30 per route-dir": 0.9990002463726946,
+  "veh/h cap 30 per route-dir_top20_overlap": 0.85
+ }
+}
+/Users/khalid/projects/cairo-microbus-feeder/scripts/07c_montecarlo.py:12: RuntimeWarning: divide by zero encountered in divide
+  xs = Zb.x.values; Fm = B.reindex(xs)[fc].values; km = KM.reindex(xs).values; ret = np.clip(cl.board_day.values / cl.alight_day.values, .5, 1.5)[xs]
+{
+ "N": 1200,
+ "portfolio": "top-20 zones by base demand",
+ "profit_month_p5_p50_p95": [
+  -188286.87109375,
+  145692.3359375,
+  703318.5656249997
+ ],
+ "profit_pick_profitable_only_p5_p50_p95": [
+  0.0,
+  145692.3359375,
+  703318.5656249997
+ ],
+ "rides_day_p5_p50_p95": [
+  311.8211037200465,
+  968.4328980708626,
+  3038.4967803448185
+ ],
+ "vehicles_p5_p50_p95": [
+  67.9,
+  136.0,
+  396.0999999999999
+ ],
+ "rides_veh_day_p5_p50_p95": [
+  4.186916849210512,
+  6.798804667515698,
+  9.42736848125076
+ ],
+ "capex_p5_p50_p95": [
+  2179620.6364983683,
+  4309324.955403371,
+  12741831.834087266
+ ],
+ "prob_portfolio_profit_positive": 0.7533333333333333,
+ "prob_if_fare_mult_le_1": 0.40865384615384615,
+ "prob_if_fare_mult_ge_1p5": 0.911522633744856,
+ "mean_zones_profitable_of_20": 14.625833333333333,
+ "spearman_with_profit": {
+  "beta_mult": 0.2358859068652131,
+  "load_factor": 0.16481073250745312,
+  "turnover": 0.14401260000875002,
+  "capture": 0.4676157344553712,
+  "capex": -0.10128156338997457,
+  "life_m": 0.25333821065153517,
+  "theft": -0.08135092454925315,
+  "ops": -0.1349150659132402,
+  "umax": 0.30929280506444795,
+  "peak_share": 0.0370894215898761,
+  "fare_mult": 0.45101463264905045,
+  "zone_opex": 0.009085228531408703,
+  "reb_per_ride": -0.1478232415439177,
+  "elasticity": -0.09124984114572302,
+  "eligible": 0.1779655610871952
+ },
+ "prob_by_capture_fare": {
+  "capture (0.0, 0.03] | fare x(0.0, 1.0]": 0.21428571428571427,
+  "capture (0.0, 0.03] | fare x(1.0, 1.4]": 0.2857142857142857,
+  "capture (0.0, 0.03] | fare x(1.4, 2.0]": 0.47619047619047616,
+  "capture (0.03, 0.06] | fare x(0.0, 1.0]": 0.3253012048192771,
+  "capture (0.03, 0.06] | fare x(1.0, 1.4]": 0.6382978723404256,
+  "capture (0.03, 0.06] | fare x(1.4, 2.0]": 0.8818181818181818,
+  "capture (0.06, 0.1] | fare x(0.0, 1.0]": 0.4868421052631579,
+  "capture (0.06, 0.1] | fare x(1.0, 1.4]": 0.7928994082840237,
+  "capture (0.06, 0.1] | fare x(1.4, 2.0]": 0.9559471365638766,
+  "capture (0.1, 0.16] | fare x(0.0, 1.0]": 0.5142857142857142,
+  "capture (0.1, 0.16] | fare x(1.0, 1.4]": 0.8636363636363636,
+  "capture (0.1, 0.16] | fare x(1.4, 2.0]": 1.0
+ },
+ "zones_with_prob_gt_50pct": 45,
+ "zones_with_prob_gt_80pct": 3
+}
+{'arcs.json': 64.613, 'kpis.json': 14.367, 'zones.json': 86.498, 'tomtom.json': 10.947, 'routes.geojson': 470.741}
+CHAIN_DONE

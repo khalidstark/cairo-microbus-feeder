@@ -1,118 +1,118 @@
 {
  "base_all_x": {
-  "n_candidates": 757,
-  "n_profitable": 0,
-  "profit_if_all_profitable": 0.0,
-  "rides_day_profitable": 0.0,
-  "vehicles_profitable": 0,
-  "capex_profitable": 0.0,
-  "total_rides_all": 8903.70083365358
+  "n_candidates": 994,
+  "n_profitable": 51,
+  "profit_if_all_profitable": 188490.02068057153,
+  "rides_day_profitable": 2294.163181526235,
+  "vehicles_profitable": 313,
+  "capex_profitable": 9184700.0,
+  "total_rides_all": 7513.982586007446
  },
  "sweep": [
   {
    "budget": 1000000.0,
-   "milp_profit_month": -0.0,
-   "milp_zones": 0,
+   "milp_profit_month": 36706.51489473398,
+   "milp_zones": 3,
    "gap": 0.0,
-   "time_s": 0.0018880367279052734,
-   "rides_day": 0.0,
-   "greedy_throughput": -17691.54888579862,
-   "greedy_demand": -11947.189410482266,
-   "random": -71298.06338120936
+   "time_s": 0.005220890045166016,
+   "rides_day": 271.34643978066913,
+   "greedy_throughput": 10533.24215131306,
+   "greedy_demand": 33147.252176692695,
+   "random": -66469.7998670582
   },
   {
    "budget": 2000000.0,
-   "milp_profit_month": -0.0,
-   "milp_zones": 0,
+   "milp_profit_month": 67731.45542687691,
+   "milp_zones": 7,
    "gap": 0.0,
-   "time_s": 0.0015621185302734375,
-   "rides_day": 0.0,
-   "greedy_throughput": -26470.961753396212,
-   "greedy_demand": -33376.925958980115,
-   "random": -135802.49247068423
+   "time_s": 0.024424076080322266,
+   "rides_day": 547.3285900993656,
+   "greedy_throughput": 37349.57360886874,
+   "greedy_demand": 66198.65292131453,
+   "random": -129988.79580639876
   },
   {
    "budget": 5000000.0,
-   "milp_profit_month": -0.0,
-   "milp_zones": 0,
+   "milp_profit_month": 141131.34692088733,
+   "milp_zones": 23,
    "gap": 0.0,
-   "time_s": 0.0015628337860107422,
-   "rides_day": 0.0,
-   "greedy_throughput": -78653.71059242866,
-   "greedy_demand": -71198.64376030207,
-   "random": -314636.01489454886
+   "time_s": 0.015943050384521484,
+   "rides_day": 1324.2640125975008,
+   "greedy_throughput": 85297.15929606816,
+   "greedy_demand": 129668.01853510193,
+   "random": -313750.0455386132
   },
   {
    "budget": 10000000.0,
-   "milp_profit_month": -0.0,
-   "milp_zones": 0,
+   "milp_profit_month": 188490.02068057153,
+   "milp_zones": 51,
    "gap": 0.0,
-   "time_s": 0.0014729499816894531,
-   "rides_day": 0.0,
-   "greedy_throughput": -154508.2928638485,
-   "greedy_demand": -146291.51710215744,
-   "random": -602938.66910105
+   "time_s": 0.002187013626098633,
+   "rides_day": 2294.163181526235,
+   "greedy_throughput": 67979.7068560335,
+   "greedy_demand": 178114.0302113889,
+   "random": -627986.3780520573
   },
   {
    "budget": 20000000.0,
-   "milp_profit_month": -0.0,
-   "milp_zones": 0,
+   "milp_profit_month": 188490.02068057153,
+   "milp_zones": 51,
    "gap": 0.0,
-   "time_s": 0.0015358924865722656,
-   "rides_day": 0.0,
-   "greedy_throughput": -364456.2793027355,
-   "greedy_demand": -337729.05578747054,
-   "random": -1210340.5445094
+   "time_s": 0.002238035202026367,
+   "rides_day": 2294.163181526235,
+   "greedy_throughput": -297088.72634717927,
+   "greedy_demand": -114988.94016600699,
+   "random": -1236905.5601132563
   },
   {
    "budget": 40000000.0,
-   "milp_profit_month": -0.0,
-   "milp_zones": 0,
+   "milp_profit_month": 188490.02068057153,
+   "milp_zones": 51,
    "gap": 0.0,
-   "time_s": 0.0014541149139404297,
-   "rides_day": 0.0,
-   "greedy_throughput": -1459344.3054468075,
-   "greedy_demand": -1144005.0930961783,
-   "random": -2435782.2539651277
+   "time_s": 0.0022089481353759766,
+   "rides_day": 2294.163181526235,
+   "greedy_throughput": -1426238.182233629,
+   "greedy_demand": -1263610.51462737,
+   "random": -2478761.0174470055
   }
  ],
  "unconstrained": {
-  "profit": -0.0,
+  "profit": 188490.02068057153,
   "gap": 0.0,
-  "time_s": 0.00138092041015625,
-  "n": 0
+  "time_s": 0.0016579627990722656,
+  "n": 51
  },
  "ablation": {
   "calibrated_beta_jobs_pop_poi": {
    "beta": 0.15282612931702302,
-   "total_rides_day": 8903.70083365358,
-   "n_profitable": 0,
-   "profit_month": 0.0,
-   "jaccard_profitable_vs_base": 0.0,
+   "total_rides_day": 7513.982586007446,
+   "n_profitable": 51,
+   "profit_month": 188843.92192683375,
+   "jaccard_profitable_vs_base": 1.0,
    "top20_overlap": 1.0
   },
   "no_calibration_uniform_attraction_beta0.5": {
    "beta": 0.5,
-   "total_rides_day": 16379.90484606732,
-   "n_profitable": 0,
-   "profit_month": 0.0,
-   "jaccard_profitable_vs_base": 0.0,
-   "top20_overlap": 0.3
+   "total_rides_day": 3325.1332079707304,
+   "n_profitable": 13,
+   "profit_month": 41544.93040454572,
+   "jaccard_profitable_vs_base": 0.18518518518518517,
+   "top20_overlap": 0.4
   },
   "no_calibration_assumed_poi_weights_beta0.5": {
    "beta": 0.5,
-   "total_rides_day": 18685.700722551534,
-   "n_profitable": 0,
-   "profit_month": 0.0,
-   "jaccard_profitable_vs_base": 0.0,
-   "top20_overlap": 0.75
+   "total_rides_day": 15374.904487393596,
+   "n_profitable": 158,
+   "profit_month": 704900.0304494783,
+   "jaccard_profitable_vs_base": 0.31446540880503143,
+   "top20_overlap": 0.85
   },
   "calibrated_beta_pop_only_attraction": {
    "beta": 0.15282612931702302,
-   "total_rides_day": 8404.94674617505,
-   "n_profitable": 0,
-   "profit_month": 0.0,
-   "jaccard_profitable_vs_base": 0.0,
+   "total_rides_day": 6739.613330438549,
+   "n_profitable": 48,
+   "profit_month": 179260.88659359104,
+   "jaccard_profitable_vs_base": 0.8333333333333334,
    "top20_overlap": 0.85
   }
  },
