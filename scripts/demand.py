@@ -11,6 +11,11 @@ def attr_vectors(gr, mode="tidal", w_home_in_work=0.15):
     if mode == "pop_only": return dict(am=pop, mid=pop, pm=pop)
     if mode == "poi_only": return dict(am=poi + 1e-6, mid=poi + 1e-6, pm=poi + 1e-6)
     if mode == "uniform": u = np.ones(len(gr)); return dict(am=u, mid=u, pm=u)
+    if mode == "cal":   # attraction weights from the OD maximum-likelihood fit: jobs + wp*pop + wj*poi (each normalised to unit sum)
+        c = json.load(open(OUT/"od_calibration.json"))["mix"]["params"]; jb = gr["jobs"].values
+        work = jb / jb.sum() + c[1] * pop / pop.sum() + c[2] * poi / poi.sum()
+        sc_ = pop.sum()
+        return dict(am=work, mid=0.5 * work + 0.5 * pop / pop.sum(), pm=pop / pop.sum() + 0.15 * work)
     work = poi + w_home_in_work * pop           # destinations of AM alighters: jobs/education/health + some residential
     return dict(am=work, mid=0.5 * work + 0.5 * pop, pm=pop + 0.15 * poi)
 def period_O(cl):
