@@ -2,7 +2,7 @@
  "calibration": {
   "pop": {
    "beta": 0.2,
-   "nll": Infinity,
+   "nll": null,
    "n": 6216,
    "params": [
     0.2
@@ -45,7 +45,7 @@
   "n_trips": 6216,
   "cv": {
    "pop": {
-    "cv_nll_per_trip": Infinity,
+    "cv_nll_per_trip": null,
     "fold_betas": [
      0.2,
      0.2,

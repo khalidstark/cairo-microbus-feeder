@@ -23,6 +23,12 @@ json.dump(zones, open(WEB/"zones.json", "w"), separators=(",", ":")); json.dump(
 kp = dict(calibration=json.load(open(OUT/"od_calibration.json")), flow_validation=json.load(open(OUT/"flow_validation.json")), mc=json.load(open(OUT/"montecarlo.json")), hub=json.load(open(OUT/"hub_design.json")),
           hub_premium=json.load(open(OUT/"hub_design_premium.json")), interchanges=json.load(open(OUT/"interchanges_meta.json")), circuity=json.load(open(OUT/"circuity.json")),
           econ_base={k: v for k, v in econ.BASE.items()}, fixed_vehicle_month=econ.vehicle_fixed_month(econ.BASE))
-json.dump(kp, open(WEB/"kpis.json", "w"), indent=1, default=float)
+import math
+def clean(o):
+    if isinstance(o, float) and not math.isfinite(o): return None
+    if isinstance(o, dict): return {k: clean(v) for k, v in o.items()}
+    if isinstance(o, list): return [clean(v) for v in o]
+    return o
+json.dump(clean(kp), open(WEB/"kpis.json", "w"), indent=1, default=float)
 tt["mc"] = tt.x.map(cl["name"].to_dict()); tt.to_json(WEB/"tomtom.json", orient="records")
 import os; print({f: os.path.getsize(WEB/f)/1e3 for f in os.listdir(WEB)})
