@@ -40,6 +40,7 @@ for (rid, d), ft in fr.groupby(["route_id","direction_id"]):
 ag = dict(zip(rt.route_id, rt.agency))
 stop_cl = dict(zip(g.stop_id, g.cl))
 rec = []   # per (route, dir, stop): alight share
+HR = {}   # cluster -> hourly alighting (road routes)
 for rid, d, seq, vph in rows:
     n = len(seq)
     if n < 2: continue
@@ -49,6 +50,10 @@ for rid, d, seq, vph in rows:
         a[i+1:] += b[i] / (n - 1 - i)
     cap = CAP.get(ag[rid])
     metro = rid in metro_routes
+    if not metro and cap:
+        for k, s_ in enumerate(seq):
+            HR.setdefault(stop_cl[s_], np.zeros(24))
+            HR[stop_cl[s_]] += a[k] * cap * LF * TURN * vph
     for k, s in enumerate(seq):
         rec.append((rid, d, s, stop_cl[s], k, a[k], b[k], metro, ag[rid], cap, vph.sum(), vph[7:10].sum()/3, vph[12:15].sum()/3, vph[17:20].sum()/3))
 R = pd.DataFrame(rec, columns="route dir stop cl k alight_share board_share metro agency cap veh_day veh_am veh_mid veh_pm".split())
@@ -79,6 +84,8 @@ if len(mx):
     d, _ = cKDTree(np.c_[mx.geometry.x, mx.geometry.y]).query(np.c_[cl.x, cl.y]); cl["metro_dist_m"] = d
 cl = cl.sort_values("alight_day", ascending=False).reset_index(drop=True)
 cl["rank"] = cl.index + 1
+hr = pd.DataFrame({c: v for c, v in HR.items()}).T; hr.columns = [f"h{h:02d}" for h in range(24)]; hr.index.name = "cl"
+cl = cl.merge(hr.reset_index(), on="cl", how="left")
 cl.to_parquet(PROC / "clusters.parquet")
 cl.head(300).to_csv(PROC / "interchange_ranking_top300.csv", index=False)
 meta = dict(load_factor=LF, turnover=TURN, capacity=CAP, n_clusters=int(len(cl)), n_routes_road=int(rd.route.nunique()), total_alight_day=float(cl.alight_day.sum()),
