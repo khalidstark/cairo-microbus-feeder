@@ -9,7 +9,7 @@ RES_087 (Teusch, Mueller, Sester, SIGSPATIAL 2026): rank candidates once by sing
 Demand points are the 994 interchange clusters with onward rides w_d/day (gravity model, capture, fare elasticity). A hub covers demand points within a pick-up walk radius R (1.32 x Euclid, default 400 m), counted once, so overlap makes the objective submodular. Objective (EGP/month, linearised): sum over covered d of w_d m_d minus fixed cost per hub, with m_d = 30 x contribution_d - vehicle fixed cost / utilisation cap. Constraints: hub cap, capex budget, minimum spacing, excluded areas or hubs, pinned hubs. The same model is solved exactly as a MILP (HiGHS, `clipper_milp.py`). The profit shown in the app KPI strip is re-evaluated with the full Erlang-B fleet model (not linearised). All demand figures inherit the model's assumptions; nothing here is observed ridership.
 
 ## Results on our real instance (994 candidates)
-438 scenarios (288 lattice points over spacing x cap x fare x capture x budget, plus 150 random ones with exclusions, pins, radius and utilisation changes); the 4 MILP-infeasible or empty ones dropped.
+438 scenarios: 288 lattice points (spacing x cap x fare x capture x budget) and 150 random ones with exclusions, pins, radius and utilisation changes. 31 random scenarios were dropped because the MILP was infeasible (pins conflicting with spacing or budget) or had no profitable hub.
 | | lattice (n=288) | random (n=119 solved) |
 |---|---|---|
 | exact MILP (Python HiGHS), mean / max time | 88 ms / 1.1 s | 158 ms / 3.4 s |
