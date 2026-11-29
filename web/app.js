@@ -48,6 +48,7 @@ const S = {
 };
 let map, overlay, raf = null, lastT = 0;
 
+
 // ---------- formatting ----------
 const MINUS = '−';
 const nf0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
@@ -98,6 +99,10 @@ function haversine(a, b, c, d) {
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 
+// context for the mode modules (js/modes.js, planner.js, rebalance.js)
+window.CFZ = { kick: () => kick(), S, $, RAMPS, GOLD, REDUCED, isMobile, esc, fmtK, fmtN, fmtSigned, nf0, rgba, ringPath, curve, haversine, pad: () => pad(),
+  get map() { return map; }, get overlay() { return overlay; }, redraw: () => setLayers(performance.now()), theme: () => S.theme };
+
 // ---------- boot ----------
 async function boot() {
   const q = new URLSearchParams(location.search);
@@ -124,6 +129,7 @@ async function boot() {
   buildEvidence();
   recompute();
   applyThemeUi();
+  if (window.Modes) Modes.init();
 
   const m = /z=(\d+)/.exec(location.hash);
   if (m && S.byId.has(+m[1])) setTimeout(() => select(+m[1]), 900);
@@ -269,6 +275,7 @@ function toggleTheme() {
   map.setStyle(STYLES[S.theme]);
   applyThemeUi();
   recompute();
+  if (window.Modes) Modes.themeChanged();
 }
 function applyThemeUi() {
   const light = S.theme === 'light';
@@ -379,6 +386,7 @@ function setLayers(now) {
     updateTriggers: { getLineColor: [th, sel != null] }
   }));
 
+  if (window.Modes && Modes.active()) { overlay.setProps({ layers: L.concat(Modes.layers(th, now)) }); return; }
   if (S.arcData && sel) {
     const A = S.arcData;
     L.push(new deck.PathLayer({
@@ -441,7 +449,7 @@ function setLayers(now) {
 function kick() {
   if (raf || REDUCED) return;
   const loop = (t) => {
-    if (S.sel == null && !S.pilot) { raf = null; return; }
+    if (S.sel == null && !S.pilot && !(window.Modes && Modes.animating())) { raf = null; return; }
     if (t - lastT > 32) { lastT = t; setLayers(t); }
     raf = requestAnimationFrame(loop);
   };
@@ -450,9 +458,11 @@ function kick() {
 
 // ---------- hover / click ----------
 function onClick(info) {
+  if (window.Modes && Modes.active()) return Modes.click(info);
   if (info.layer && info.layer.id === 'nodes' && info.object) select(info.object.id);
 }
 function onHover(info) {
+  if (window.Modes && Modes.active()) return Modes.hover(info);
   const tip = $('tip');
   const canvas = map.getCanvas();
   if (!info || !info.object || !info.layer || isMobile() && false) { tip.hidden = true; canvas.style.cursor = ''; return; }
