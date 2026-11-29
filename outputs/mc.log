@@ -1,0 +1,9 @@
+/Users/khalid/projects/cairo-microbus-feeder/scripts/07c_montecarlo.py:12: RuntimeWarning: divide by zero encountered in divide
+  xs = Zb.x.values; Fm = B.reindex(xs)[fc].values; km = KM.reindex(xs).values; ret = np.clip(cl.board_day.values / cl.alight_day.values, .5, 1.5)[xs]
+Traceback (most recent call last):
+  File "/Users/khalid/projects/cairo-microbus-feeder/scripts/07c_montecarlo.py", line 33, in <module>
+    rows.append(dict(profit_month=float(pr.sum()), vehicles=veh, rides_day=float(rr), rides_veh_day=float(rr / veh), capex=sum(a["capex"] for a in z), zones_profitable=int((pr > 0).sum()),
+                ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     profit_if_only_profitable=float(pr[pr > 0].sum()), **{k: v[n] for k, v in D.items()}))
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+TypeError: dict() got multiple values for keyword argument 'capex'

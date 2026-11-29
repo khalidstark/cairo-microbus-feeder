@@ -1,0 +1,73 @@
+{
+ "profit": {
+  "time_s": 0.13336396217346191,
+  "gap": 0.0,
+  "obj_month": -0.0,
+  "n_x": 0,
+  "n_y": 0,
+  "status": 0,
+  "eval": {
+   "zones": 0,
+   "vehicles": 0,
+   "rides_day": 0.0,
+   "profit_month": 0.0,
+   "capex": 0.0,
+   "mean_rides_veh_day": NaN,
+   "zones_profitable": 0
+  }
+ },
+ "budget": [
+  {
+   "budget": 2000000.0,
+   "milp_rides": 243.80887324506543,
+   "gap": 0.0,
+   "time_s": 2.1157917976379395,
+   "greedy_top_x_rides": 178.45402728128954,
+   "random_rides": 34.48683606348226,
+   "n_x": 4,
+   "n_y": 9
+  },
+  {
+   "budget": 5000000.0,
+   "milp_rides": 607.2615239433094,
+   "gap": 6.336313303834963e-05,
+   "time_s": 2.7372729778289795,
+   "greedy_top_x_rides": 402.25507874153493,
+   "random_rides": 136.03316159325516,
+   "n_x": 8,
+   "n_y": 25
+  },
+  {
+   "budget": 10000000.0,
+   "milp_rides": 1192.320478187464,
+   "gap": 0.0,
+   "time_s": 2.5820820331573486,
+   "greedy_top_x_rides": 669.1418936540932,
+   "random_rides": 414.66929322582274,
+   "n_x": 19,
+   "n_y": 48
+  },
+  {
+   "budget": 20000000.0,
+   "milp_rides": 2239.99691835099,
+   "gap": 9.998107772092314e-05,
+   "time_s": 6.078948974609375,
+   "greedy_top_x_rides": 1169.658326326066,
+   "random_rides": 1209.9690975595854,
+   "n_x": 35,
+   "n_y": 109
+  },
+  {
+   "budget": 40000000.0,
+   "milp_rides": 3939.7018089770136,
+   "gap": 8.330645746407617e-05,
+   "time_s": 5.648274898529053,
+   "greedy_top_x_rides": 1169.658326326066,
+   "random_rides": 2957.670812828418,
+   "n_x": 75,
+   "n_y": 249
+  }
+ ],
+ "baselines": {},
+ "ablation": {}
+}

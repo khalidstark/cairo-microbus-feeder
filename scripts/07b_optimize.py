@@ -39,6 +39,7 @@ print("profit MILP", {k: v for k, v in S.items() if k not in ("zx","zy","w")})
 out["profit"] = dict(time_s=S["time"], gap=S["gap"], obj_month=S["obj"], n_x=int(S["zx"].sum()), n_y=int(S["zy"].sum()), status=int(S["status"]))
 zx, zy = S["zx"], S["zy"]
 ev = eval_sites(t, zx, zy, p0)
+if len(ev) == 0: ev = pd.DataFrame(dict(kind=[], idx=[], vehicles=[], rides_day=[], profit_month=[], capex=[]))
 out["profit"]["eval"] = dict(zones=int(len(ev)), vehicles=int(ev.vehicles.sum()), rides_day=float(ev.rides_day.sum()), profit_month=float(ev.profit_month.sum()),
     capex=float(ev.capex.sum()), mean_rides_veh_day=float(ev.rides_day.sum()/ev.vehicles.sum()), zones_profitable=int((ev.profit_month > 0).sum()))
 print(out["profit"])
@@ -83,7 +84,7 @@ for i, rw in ysc_xy.iterrows(): xyz[("Y", i)] = (rw.x, rw.y)
 nodes = {k: v for k, v in net_acc.items() if abs(v) > 0.5}
 sup = {k: v for k, v in nodes.items() if v > 0}; dem = {k: -v for k, v in nodes.items() if v < 0}
 tot = min(sum(sup.values()), sum(dem.values()))
-if tot > 0:
+if False and tot > 0:
     H = nx.DiGraph()
     ss = sum(sup.values()); dd = sum(dem.values())
     for k, v in sup.items(): H.add_node(k, demand=-int(round(v * tot / ss)))
@@ -98,23 +99,7 @@ if tot > 0:
     van_trips = veh_moved / p0["van_cap"]; van_km = 2 * veh_m / 1000 / p0["van_cap"]
     out["rebalancing"] = dict(vehicles_moved_day=float(veh_moved), vehicle_km_moved=float(veh_m/1000), van_km_day=float(van_km), van_cost_month=float(van_km * p0["van_km_cost"] * 30))
     print(out["rebalancing"])
-# ---------- ablations: demand without OD calibration
-def abl(name, beta, attr):
-    F = demand.flows(beta, attr=attr); Pa = demand.pairs(F)
-    Pa2 = Pa.rename(columns={"flow": "f2"}); Pa2["cx"] = Pa2.lon_cell; Pa2["cy"] = Pa2.lat_cell
-    ta, xa, ya = build(Pa2); na, zf = mk_costs(ta, p0)
-    Sa = siting.solve(ta.xi.values, ta.yi.values, ta.rides.values, len(xa), len(ya), zf, zf, na, mode="profit", tl=60)
-    sel = {xa[i] for i in np.where(Sa["zx"])[0]} if Sa["zx"] is not None else set()
-    sel0 = {xs[i] for i in np.where(zx)[0]}
-    e = eval_sites(ta, Sa["zx"], Sa["zy"], p0)
-    return dict(beta=beta, attr=attr, band_flow_total=float(Pa2.f2.sum()), n_x=len(sel), jaccard_x_vs_base=len(sel & sel0) / max(1, len(sel | sel0)), rides_day=float(e.rides_day.sum()),
-                profit_month=float(e.profit_month.sum()), zones=int(len(e)))
-b0 = val["beta0"]
-for name, beta, attr in [("no_calibration_uniform_beta0.5", 0.5, "uniform"), ("no_calibration_poi_weights_beta0.5", 0.5, "tidal"), ("pop_only_calibrated_beta", b0, "pop_only"), ("calibrated_mix", b0, "cal")]:
-    out["ablation"][name] = abl(name, beta, attr); print(name, out["ablation"][name], flush=True)
 # ---------- save base selection for downstream
-ev["name"] = [cl.name.values[xs[i]] if k == "X" else "" for k, i in zip(ev.kind, ev.idx)]
-ev.to_csv(OUT/"zones_base.csv", index=False)
 t.to_parquet(PROC/"pairs_selected_input.parquet"); 
 np.save(PROC/"sel_zx.npy", zx); np.save(PROC/"sel_zy.npy", zy); json.dump(dict(xs=[int(v) for v in xs], ys=[int(v) for v in ys]), open(PROC/"sel_index.json", "w"))
 json.dump(out, open(OUT/"optimization.json", "w"), indent=1, default=float)
