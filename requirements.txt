@@ -1,0 +1,15 @@
+pandas
+numpy
+scipy
+geopandas
+shapely
+pyproj
+rasterio
+pyarrow
+requests
+networkx
+matplotlib
+highspy
+pyogrio
+osmium
+scikit-learn

@@ -1,0 +1,16 @@
+{
+ "load_factor": 0.7,
+ "turnover": 2.0,
+ "capacity": {
+  "P_O_14": 14,
+  "P_B_8": 8,
+  "COOP": 29,
+  "CTA": 60,
+  "CTA_M": 25,
+  "MM": 60
+ },
+ "n_clusters": 1177,
+ "n_routes_road": 602,
+ "total_alight_day": 1790015.1402483168,
+ "top50_share": 0.27363030123322424
+}
