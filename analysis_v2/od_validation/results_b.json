@@ -1,0 +1,224 @@
+{
+ "tahrir_utm": [
+  329927.8877463887,
+  3324971.9560381053
+ ],
+ "global": {
+  "beta": 0.15382966846942484,
+  "w_pop": 0.37704384971741,
+  "w_poi": 0.2702315294460148,
+  "nll_per_trip": 7.30638548704955,
+  "onward_1p5_3_cluster_share_w15km": 0.1330658846850563
+ },
+ "core8km": {
+  "n_trips": [
+   2998,
+   3218
+  ],
+  "n_clusters": [
+   451,
+   726
+  ],
+  "regime0": {
+   "n": 2998,
+   "beta": 0.13708928267745693,
+   "w_pop": 0.4263915574677245,
+   "w_poi": 0.3622986018560099,
+   "beta_only_fit": 0.13667681160635156,
+   "nll_regime_fit": 7.298327791444296,
+   "nll_global_params": 7.302978515625,
+   "survey_1p5_3": 0.1581054036024016,
+   "model_1p5_3_global": 0.1367626866815373,
+   "model_1p5_3_regime": 0.12751880971933383,
+   "survey_mean_km": 7.031930215132656,
+   "model_mean_km_global": 6.700385870376554,
+   "model_mean_km_regime": 7.044059151593921,
+   "cluster_onward_1p5_3_global": 0.14847162495305474,
+   "cluster_onward_1p5_3_regime_full": 0.1400505716754461,
+   "cluster_onward_1p5_3_regime_beta_only": 0.13950436582704198,
+   "multiplier_full": 0.943281732921888,
+   "multiplier_beta_only": 0.9396028761128726,
+   "beta_ratio": 0.8911758313039905,
+   "beta_boot_ci90_blockbootstrap": [
+    0.10872404869639014,
+    0.16954159331980131
+   ]
+  },
+  "regime1": {
+   "n": 3218,
+   "beta": 0.16408724273916886,
+   "w_pop": 0.3220181611030076,
+   "w_poi": 0.19770160593749053,
+   "beta_only_fit": 0.16393764700979147,
+   "nll_regime_fit": 7.306431838486637,
+   "nll_global_params": 7.3095598220825195,
+   "survey_1p5_3": 0.127408328154133,
+   "model_1p5_3_global": 0.090388095611532,
+   "model_1p5_3_regime": 0.0963812168067478,
+   "survey_mean_km": 9.24637212594609,
+   "model_mean_km_global": 9.583819970135366,
+   "model_mean_km_regime": 9.265005868593237,
+   "cluster_onward_1p5_3_global": 0.10898502462370288,
+   "cluster_onward_1p5_3_regime_full": 0.11413314466346498,
+   "cluster_onward_1p5_3_regime_beta_only": 0.11397078234079074,
+   "multiplier_full": 1.0472369489068543,
+   "multiplier_beta_only": 1.0457471816362145,
+   "beta_ratio": 1.066681377992977,
+   "beta_boot_ci90_blockbootstrap": [
+    0.14976974803408624,
+    0.1741563180562668
+   ]
+  },
+  "LR_mix": {
+   "stat": 48.015625,
+   "df": 3,
+   "p_naive": 2.113239567902847e-10
+  },
+  "LR_beta_only": {
+   "stat": 28.6953125,
+   "df": 1,
+   "p_naive": 8.470852327438449e-08
+  },
+  "LR_note": "naive iid-trip p-values; survey trips are spatially clustered, so treat as upper bound on evidence; use the CV gain",
+  "cv_nll_per_trip": {
+   "global_": 7.316785164628096,
+   "regime_mix": 7.319737060036285,
+   "regime_beta_only": 7.321796224691079,
+   "gain_mix": -0.0029518954081888538,
+   "gain_beta_only": -0.005011060062982686,
+   "gain_by_fold_mix": [
+    -0.0071220946414278785,
+    0.005540968435496119,
+    0.006267891629204492,
+    -0.03142337352487612,
+    0.004912951241242247
+   ],
+   "gain_by_fold_beta_only": [
+    -0.010910443072666531,
+    0.006711380201795514,
+    0.004408594451025927,
+    -0.03547568695782921,
+    0.008301315132094977
+   ]
+  }
+ },
+ "kmeans3": {
+  "n_trips": [
+   331,
+   1413,
+   4472
+  ],
+  "n_clusters": [
+   127,
+   355,
+   695
+  ],
+  "regime0": {
+   "n": 331,
+   "beta": 0.12443662025190688,
+   "w_pop": 0.4072381098482312,
+   "w_poi": 0.08235400023395949,
+   "beta_only_fit": 0.11273522576227868,
+   "nll_regime_fit": 7.629737508260952,
+   "nll_global_params": 7.705471038818359,
+   "survey_1p5_3": 0.015105740181268883,
+   "model_1p5_3_global": 0.0370983197303456,
+   "model_1p5_3_regime": 0.020047587075111693,
+   "survey_mean_km": 17.030175422944325,
+   "model_mean_km_global": 14.51552031509386,
+   "model_mean_km_regime": 16.83608206660635,
+   "cluster_onward_1p5_3_global": 0.07195542902189095,
+   "cluster_onward_1p5_3_regime_full": 0.058754970232420066,
+   "cluster_onward_1p5_3_regime_beta_only": 0.05714239524456369,
+   "multiplier_full": 0.8165467294280893,
+   "multiplier_beta_only": 0.7941359814167642,
+   "beta_ratio": 0.8089247119234343,
+   "beta_boot_ci90_blockbootstrap": [
+    0.09657443386081484,
+    0.14836863779675422
+   ]
+  },
+  "regime1": {
+   "n": 1413,
+   "beta": 0.18572948385761132,
+   "w_pop": 0.5003915107990615,
+   "w_poi": 0.24180999006222492,
+   "beta_only_fit": 0.18607310797291365,
+   "nll_regime_fit": 7.360583781183652,
+   "nll_global_params": 7.379895210266113,
+   "survey_1p5_3": 0.09554140127388536,
+   "model_1p5_3_global": 0.057218105301536,
+   "model_1p5_3_regime": 0.07300338660125556,
+   "survey_mean_km": 9.471792099590171,
+   "model_mean_km_global": 10.570305884184476,
+   "model_mean_km_regime": 9.497233528577947,
+   "cluster_onward_1p5_3_global": 0.08137981556809329,
+   "cluster_onward_1p5_3_regime_full": 0.09449881775703503,
+   "cluster_onward_1p5_3_regime_beta_only": 0.0947236120041084,
+   "multiplier_full": 1.1612070769313139,
+   "multiplier_beta_only": 1.1639693619709657,
+   "beta_ratio": 1.2073710208543216,
+   "beta_boot_ci90_blockbootstrap": [
+    0.15080907467652907,
+    0.21659730262024915
+   ]
+  },
+  "regime2": {
+   "n": 4472,
+   "beta": 0.1465520231160481,
+   "w_pop": 0.3203397338885062,
+   "w_poi": 0.3185364474880938,
+   "beta_only_fit": 0.1466232739636048,
+   "nll_regime_fit": 7.251733878857334,
+   "nll_global_params": 7.253620624542236,
+   "survey_1p5_3": 0.16636851520572452,
+   "model_1p5_3_global": 0.13590221371362793,
+   "model_1p5_3_regime": 0.1316912606407047,
+   "survey_mean_km": 7.114472715685764,
+   "model_mean_km_global": 6.9740630734874305,
+   "model_mean_km_regime": 7.130101576477015,
+   "cluster_onward_1p5_3_global": 0.14725292333005396,
+   "cluster_onward_1p5_3_regime_full": 0.14396635127866167,
+   "cluster_onward_1p5_3_regime_beta_only": 0.1433562567583973,
+   "multiplier_full": 0.977680768727248,
+   "multiplier_beta_only": 0.9735375944766635,
+   "beta_ratio": 0.9526902357276857,
+   "beta_boot_ci90_blockbootstrap": [
+    0.13391472495037138,
+    0.1663696751036312
+   ]
+  },
+  "LR_mix": {
+   "stat": 121.58056640625,
+   "df": 6,
+   "p_naive": 7.586466780345149e-24
+  },
+  "LR_beta_only": {
+   "stat": 86.921875,
+   "df": 2,
+   "p_naive": 1.3339964240756336e-19
+  },
+  "LR_note": "naive iid-trip p-values; survey trips are spatially clustered, so treat as upper bound on evidence; use the CV gain",
+  "cv_nll_per_trip": {
+   "global_": 7.316785164628096,
+   "regime_mix": 7.315960730901863,
+   "regime_beta_only": 7.320976450790003,
+   "gain_mix": 0.000824433726233309,
+   "gain_beta_only": -0.004191286161906227,
+   "gain_by_fold_mix": [
+    0.007787692598007823,
+    -0.002849880500360946,
+    0.004978815548083659,
+    -0.011954419202314881,
+    -0.0361983863853963
+   ],
+   "gain_by_fold_beta_only": [
+    0.005409661076099859,
+    -0.002790833291737016,
+    0.00044706129903016034,
+    -0.0366708476017612,
+    -0.03827603609283958
+   ]
+  }
+ }
+}
