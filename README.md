@@ -1,13 +1,13 @@
 # Microbus-to-micromobility feeder zones, Greater Cairo (GIW26, Track 1)
 
-Microbus passengers in Greater Cairo get off at an interchange X and many still need to reach a destination Y that is 1.5-3 km away, a walk of about 27 minutes. This project asks where those interchanges are, where the passengers go next, and whether geofenced e-bike / e-scooter hub zones at X can pay for themselves. It identifies the interchanges from the Transport for Cairo network, calibrates onward demand on a 22,220-trip origin-destination survey, sites hubs with an exact optimisation model, sizes fleets, and tests the business case under uncertainty. Real data only: TfC GTFS and OD survey, WorldPop, OSM, TomTom, Landsat surface temperature. No field survey was done: uncertainty is carried by sensitivity analysis. The answer is mostly negative, and the README says where.
+Microbus passengers in Greater Cairo get off at an interchange X and many still need to reach a destination Y that is 1.5-3 km away, a walk of about 27 minutes. This project asks where those interchanges are, where the passengers go next, and whether geofenced e-bike hub zones at X can pay for themselves. It identifies the interchanges from the Transport for Cairo network, calibrates onward demand on a 22,220-trip origin-destination survey, sites hubs with an exact optimisation model, sizes fleets, and tests the business case under uncertainty. The datasets are real: TfC GTFS and OD survey, WorldPop, OSM, TomTom, Landsat surface temperature. Not everything else is: unit costs, the feeder fare and the share of riders the feeder wins are assumptions, and the rebalancing study runs on simulated demand because no Cairo e-bike or scooter trip data exist (see "What is not real, or is assumed"). No field survey was done: uncertainty is carried by sensitivity analysis. The answer is mostly negative, and the README says where.
 
 ![Explore mode: 59 viable hubs at the default assumptions](docs/img/explore-desktop.jpg)
 
 | | |
 |---|---|
 | ![Plan mode](docs/img/plan-desktop.jpg) | ![Rebalance mode](docs/img/rebalance-desktop.jpg) |
-| **Plan.** The hub set is re-optimised in the browser when a slider moves and checked against the exact MILP. This tab runs on the first demand model (flat capture rate, 5% by default). | **Rebalance.** Replay of one simulated day at the 51 first-model hubs: hub fill, van moves, lost trips per hour, policy comparison. Demand here is simulated. |
+| **Plan.** The hub set is re-optimised in the browser when a slider moves and checked against the exact MILP. Same demand model as Explore; the main slider is the assumed share of paid last-leg riders won (8% by default). | **Rebalance.** Replay of one simulated day at the same 59 hubs: hub fill, van moves, lost trips per hour, policy comparison. Demand here is simulated. |
 | ![3D view](docs/img/view3d-desktop.jpg) | <img src="docs/img/explore-mobile.png" alt="Explore mode on mobile" width="260"> |
 | **3D view.** Bulaq Dakrur selected: buildings, hub columns (height = feeder rides per day), arcs to the cells riders go to next. | **Mobile.** Explore mode with the KPI strip on top and controls in a bottom bar. |
 
@@ -23,15 +23,15 @@ Rebalancing study, simulated demand: service rate, lost trips, cost, van km and 
 |---|---|---|---|
 | Wage-based willingness to pay | 1 | -0.19 / -0.10 / -0.01 | 3% |
 | Revealed behaviour (the e-bike is assumed to win 8% of riders who already pay for a motorised last leg) | 59 | -0.48 / +0.20 / +1.04 | 75% |
-| First model (flat 5% capture) | 51 | -0.19 / +0.15 / +0.70 | 75% |
+| First model (flat 5% capture; superseded, no longer used by the app or the rebalancing study) | 51 | -0.19 / +0.15 / +0.70 | 75% |
 
 - **Wage-based willingness to pay says no.** An e-bike last leg costs a median EGP 2.1 per minute saved (2.16 in the output file; EGP 130 per hour) against a wage-based value of time of EGP 7-15 per hour. Only 0.13-0.5% of transit trips would pay.
 - **Revealed behaviour says a niche exists.** 6.0% (95% CI 5.5-6.5%) of microbus-family trips in the survey already end with a paid motorised leg, mostly tuktuk, and this share does not rise with income. If an e-bike hub wins 8% of those riders, 59 of 994 hubs are profitable. The 8% is our assumption; it cannot be measured from the data.
 - **Break-even share.** 1.6% at the best hub (Bulaq Dakrur), 3.1% median over the top 20.
-- **The tuktuk is the real competitor.** It costs EGP 1.0 per minute saved against 2.1 for the e-bike (tuktuk fare assumed). The e-bike is cheaper per minute on 0.2% of trips and faster on 30%.
+- **The tuktuk is the real competitor.** It costs EGP 1.0 per minute saved against 2.1 for the e-bike (tuktuk fare assumed; there is no official tuktuk tariff). A white taxi at the official March 2026 meter tariff costs about EGP 0.9 per minute saved, and 2-3 at ride-hailing prices. The e-bike is cheaper per minute on 0.2% of trips and faster on 30%.
 - **Hubs are not rank-separable.** Under 90% conformal demand intervals no hub is confidently in the top 20; only 3 hubs have a profit lower bound above zero (12 at 80%), and 305 might be profitable. The best hub's rank range is 1-241. Read the output as a shortlist of about 60 candidates with a handful robust, not as a ranking.
 - **Heat does not separate hubs either.** Summer surface temperature on the walk the e-bike replaces is 43-46 C at 80% of hubs, a spread of the order of the satellite's error. With an assumed heat response the viable set moves from 59 to 53-72 hubs; this is a labelled sensitivity with no Cairo evidence behind it.
-- **First model.** Flat 5% capture: 51 of 994 hubs, break-even fare EGP 15-27 depending on hub. It is superseded in the web app's Explore sliders, which now use the revealed-behaviour model and show 59. It is still behind the Plan tab and the rebalancing study.
+- **First model.** Flat 5% capture: 51 of 994 hubs, break-even fare EGP 15-27 depending on hub. It is superseded: since 2026-11-30 all three app tabs and the rebalancing study use the revealed-behaviour model (59 hubs). The first-model numbers are kept in `docs/OR_MODEL.md` sections 3-5 as the record of the design choice and of the calibration ablation.
 - **Verdict: not a citywide business.** A pilot at 3-5 hubs has to measure the share won.
 
 ### Siting, planning tool and operations
@@ -43,17 +43,17 @@ Rebalancing study, simulated demand: service rate, lost trips, cost, van km and 
 | Hub siting (exact MILP, v2) | At an EGP 10 M budget: 50 hubs, EGP 240 k per month, vs 237 k greedy by demand, 125 k greedy by throughput, -597 k random. Beyond EGP 20 M the MILP stops at 59 hubs while greedy rules lose money |
 | Robust siting | Maximising the 90% lower-bound profit buys only 3 hubs (EGP 45 k nominal, 5.5 k guaranteed) |
 | Docked design | A design with docks at both ends is never profitable at base; the recommended design is a hub at X with free-floating drop-off |
-| Instant re-solve (Plan tab) | About 1 ms in the browser; mean gap to the exact MILP 0.06-0.30% over 407 solved scenarios. Shortlisting is not what makes it fast: plain greedy is already quick at this size and no worse on quality |
-| Rebalancing, simulated demand | Service rate 84% with no rebalancing, 95-98% with any policy; daily cost roughly halved. A rolling-horizon LP is cheapest in all three scenarios. 1-2 vans are enough |
-| Reinforcement learning | Did not beat the operations-research policy. Paired cost, RL minus OR: +329 EGP per day [164, 504] on normal days, +1,068 [855, 1,283] under an unseen hub outage |
+| Instant re-solve (Plan tab) | About 1 ms in the browser; mean gap to the exact MILP 0.12-0.22% over 407 solved scenarios. Shortlisting is not what makes it fast: plain greedy is already quick at this size and no worse on quality |
+| Rebalancing, simulated demand (59 hubs) | Service rate 84% with no rebalancing, 95-98% with any policy; daily cost roughly halved (EGP 14.4 k to 6.6-7.6 k). A rolling-horizon LP is cheapest in all three scenarios. 1-2 vans are enough |
+| Reinforcement learning | Did not beat the operations-research policy. Paired cost, RL minus OR: +341 EGP per day [146, 544] on normal days, +1,412 [1,110, 1,714] under an unseen hub outage |
 | Real-data check (Citi Bike NYC, Jan 2024) | Same ordering on real trips: OR USD 3,223 per day vs RL 13,351. RL also lost to a simple tuned threshold rule there |
 
 Negative and weak results, stated plainly:
 
-- The RL policy is not an independent result. It starts by imitating the OR policy and stays behind its teacher. Pure PPO from scratch did not find a useful policy in the time budget (88.7% service, against 84.1% with no rebalancing and 96.7% for OR). The adaptive grouping taken from the HAGAS paper made no measurable difference.
+- The RL policy is not an independent result. It starts by imitating the OR policy and stays behind its teacher. Pure PPO from scratch did not find a useful policy in the time budget (91.8% service at EGP 11.3 k per day, against 83.5% and 14.4 k with no rebalancing and 96.8% and 6.6 k for OR). The adaptive grouping taken from the HAGAS paper made no measurable difference.
 - The OD model fails the survey's trip-length shares in 6 of 7 distance bands (1.5-3 km: 14.2% in the survey vs 11.2% in the model). 58% of model flow is on origin-destination pairs the survey never observed.
 - Without the OD calibration, demand can be off by -56% to +105% and the number of viable hubs by 3x.
-- CLIPPER-style shortlisting gave a 2.5-5x wall-clock gain at scale, not the 13.6-28.9x of the paper it follows.
+- CLIPPER-style shortlisting gave a 2.8-3.8x wall-clock gain at scale, not the 13.6-28.9x of the paper it follows.
 - Under the CO2 assumptions every policy saves CO2, but rebalancing with diesel vans reduces the net saving.
 
 ## Data sources
@@ -72,17 +72,19 @@ Full table with URLs, row counts and scripts: [docs/DATA_SOURCES.md](docs/DATA_S
 | Shared heat product | Landsat 8/9 surface temperature, summer 2021-25, 30 m, about 10:30 local; modelled shade | USGS, public domain |
 | Shared functional population units | 7,276 units; population-layer sensitivity and the app's population toggle | from `_shared_data/population` |
 | GlobalBuildingAtlas LoD1 (TUM) | Building tiles for the 3D view; display only, used in no number | not committed |
+| Official fares and tariffs (press reports of the decisions) | White-taxi meter tariff, March 2026 (Masrawy, 3 Nov 2026); metro tiers (Masrawy, 27 Mar 2026); URLs in `docs/DATA_SOURCES.md` row 15 | retrieved 2026-11-30 |
 | Citi Bike NYC system data | 1,888,085 trips, January 2024; real-data benchmark for the rebalancing code. Only aggregated counts are redistributed | Citi Bike Data Use Policy |
 
 What is not real, or is assumed:
 
-- **Rebalancing demand is simulated.** There are no Cairo micromobility trip records. Every demand number in the rebalancing study comes from the project's gravity model plus an assumed commuter-peak shape. The results compare policies inside that model; they are not forecasts of service levels.
+- **Rebalancing demand is simulated.** There are no Cairo micromobility trip records. Every demand number in the rebalancing study and in the app's Rebalance tab comes from the project's demand model (which contains the assumed share won) plus an assumed commuter-peak shape. The survey cannot supply the hourly shape: its time field is the interview time and follows interviewer shifts. It does confirm the direction (62% of trips interviewed 06-10 h were going to work, 49% of those interviewed 15-19 h were going home). The results compare policies inside that model; they are not forecasts of service levels.
 - **The share of paid last-leg riders an e-bike wins (w) is an assumed prior** (2 / 8 / 30%). It is the top driver of profit and the data cannot identify it.
-- **Interchange volumes are a proxy** (routes x frequency x assumed load factor 0.7 x assumed turnover 2.0). There are no ridership counts, boardings or GPS for microbuses.
+- **Interchange volumes are a proxy** (routes x frequency x assumed load factor 0.7 x assumed turnover 2.0). There are no ridership counts, boardings or GPS for microbuses. The load factor was checked against TfC's published passenger-flow layer: the level fits (median 0.71, pooled 0.75 over 6,089 links), the link-by-link pattern only weakly (Spearman 0.23). Turnover has no check.
 - **The network is a 2018-19 survey** with one headway per route for the whole day; peak and off-peak frequency cannot be derived. The peak-hour share of rides (12%) is assumed.
 - **The survey records whole trips, not the last leg.** Egress-leg length is not recorded. Interview time is not trip time. 48% of core microbus trips did not answer the income question; income is imputed.
-- **Unit costs, theft, vehicle life and utilisation are flagged assumptions**, swept in the Monte-Carlo. The base fare comes from a 2022 Rabbit price.
-- **Tuktuk fare, taxi fare cards and e-bike speed are assumed** or from secondary web sources.
+- **Unit costs, theft, vehicle life and the utilisation cap are assumptions**, swept in the Monte-Carlo: capex EGP 26,900 per vehicle, 10% theft per year, 24-month life, cap of 8 rides per vehicle per day (the same value in code, docs and all app tabs). No Egyptian fleet quote or operator accounts are public; Egyptian retail scooter prices (EGP 14-47 k, November 2025) bracket the capex.
+- **The feeder fare is assumed**: EGP 8 to unlock plus EGP 1.5 per minute, extrapolated from Rabbit's 2022 price list, the only published one.
+- **Tuktuk fare and e-bike speed are assumed.** The taxi fare is the official white-taxi meter tariff of March 2026 without waiting charges (a lower bound).
 - **Heat is surface temperature at about 10:30**, not air or felt temperature, accurate to about 2 C. No heat effect enters any base number.
 - **Building heights in the 3D view are estimated and biased low.** Display only.
 - **The Citi Bike benchmark assumes** dock capacity, initial fleet, van mechanics and costs. It says nothing about Cairo demand.
@@ -99,7 +101,7 @@ What is not real, or is assumed:
 6. **Uncertainty** (sections 5 and 6). Monte-Carlo over 17 inputs (1,500 draws in v2). Spatial-block conformal intervals on demand: a factor of x/÷3.2 at 90%, with held-out coverage 95.5% on average and 87% in the worst fold. An ablation shows what happens without the OD calibration.
 7. **Validation of the OD model** (`analysis_v2/od_validation/`). Trip-length bands, common part of commuters (0.37 at 2 km blocks against a ceiling of 0.46), a hurdle model for zero pairs (no gain), spatial regimes (no out-of-sample gain, so one global beta is kept).
 8. **Instant re-solve** ([docs/CLIPPER.md](docs/CLIPPER.md)). A greedy solver with shortlisting and swap polish runs in the browser; HiGHS compiled to WebAssembly gives a live exact check.
-9. **Rebalancing** ([docs/REBALANCING.md](docs/REBALANCING.md), math in [docs/OR_MODEL_REBALANCING.md](docs/OR_MODEL_REBALANCING.md)). A simulator with batteries and vans; four baselines (none, tuned threshold, rolling min-cost flow, rolling-horizon LP); a HAGAS-style multi-agent PPO with an imitation warm start. Evaluation on 30 held-out days per scenario (normal, demand surge, hub outage) with paired bootstrap intervals. The study runs on the 51 first-model hubs and was not re-run on the 59; 50 of the 51 are in both sets.
+9. **Rebalancing** ([docs/REBALANCING.md](docs/REBALANCING.md), math in [docs/OR_MODEL_REBALANCING.md](docs/OR_MODEL_REBALANCING.md)). A simulator with batteries and vans; four baselines (none, tuned threshold, rolling min-cost flow, rolling-horizon LP); a HAGAS-style multi-agent PPO with an imitation warm start. Evaluation on 30 held-out days per scenario (normal, demand surge, hub outage) with paired bootstrap intervals. The study runs on the 59 hubs of the revealed-behaviour model (381 vehicles, 2,805 simulated rides per day); it was re-run on 2026-11-30 after first being done on the 51 first-model hubs.
 10. **Real-data benchmark** ([docs/REBALANCING_REAL.md](docs/REBALANCING_REAL.md)). The same code on Citi Bike trips, trained on 1-24 January and tested on 25-31 January 2024.
 11. **Heat** (section 6 of OR_MODEL). Surface temperature and shade are sampled along 60,136 hub-to-destination walks. Only 6 of the 59 viable hubs are in the hottest quarter of walks.
 
@@ -127,8 +129,8 @@ cd web && python3 -m http.server 8765      # then open http://localhost:8765 (pi
 MapLibre + deck.gl, dark and light, desktop and mobile. Three modes:
 
 - **Explore**: assumption sliders and zone cards. The sliders use the revealed-behaviour model; the main one is "Riders won from tuktuk and taxi", 8% by default, and the app shows 59 viable hubs, matching the docs.
-- **Plan**: instant hub re-solve with an exact-MILP check. First model (flat capture rate, 5% by default).
-- **Rebalance**: replay of a simulated day. First model, 51 hubs.
+- **Plan**: instant hub re-solve with an exact-MILP check, on the same demand model and the same share-won slider. Plan pools riders within a pick-up radius (400 m by default), caps the number of hubs (40 by default) and optimises a linearised fleet cost, so its totals are not the Explore totals.
+- **Rebalance**: replay of a simulated day at the same 59 hubs. Demand is simulated.
 
 Layer box, top right: population units, **Surface heat** (Landsat land-surface temperature, summer median, about 10:30; surface, not air or felt temperature; rings mark hubs whose walks are in the hottest quarter), **3D view** and **Orbit** (slow camera rotation for video; any drag or scroll stops it).
 
@@ -180,7 +182,7 @@ python3 scripts/rebalance_figs.py
 
 | Path | What |
 |---|---|
-| `web/` | The app: `app.js` (Explore), `js/planner.js`, `js/clipper.js`, `js/exact.js` (Plan), `js/rebalance.js` (Rebalance), `js/view3d.js`, `js/modes.js`; `web/data/` app data; `web/screenshots/` older captures, some from before the Explore change |
+| `web/` | The app: `app.js` (Explore), `js/planner.js`, `js/clipper.js`, `js/exact.js` (Plan), `js/rebalance.js` (Rebalance), `js/view3d.js`, `js/modes.js`; `web/data/` app data; `web/screenshots/` older captures from before the app moved to one demand model |
 | `scripts/` | Main pipeline `01_` to `10_`, `run_all.sh`, economics (`econ.py`), CLIPPER benchmarks, rebalancing scripts |
 | `analysis_v2/` | v2 analysis: revealed behaviour, counterfactual, price of fast access, Monte-Carlo, conformal, MILP, population units, heat; `od_validation/` |
 | `rl_rebalance/` | Simulator, baselines, RL, Cairo instance, Citi Bike instance, `figs/` |
@@ -196,7 +198,7 @@ python3 scripts/rebalance_figs.py
 - The gravity model underestimates short trips (see the validation results above) and its hourly profile is flat, while survey times peak at 07-09 and 16-19.
 - The transit baseline uses expected waits and constant headways. Microbuses drop passengers anywhere on request, so real access is better than modelled.
 - Hub rankings are not statistically separable.
-- The app's tabs do not share one demand model: Explore uses the revealed-behaviour model (59 hubs), Plan and Rebalance still use the first model (51 hubs).
+- All three app tabs use the revealed-behaviour model, so all of them inherit the assumed 8% share won. Plan's totals differ from Explore's because it pools nearby riders and caps the hub count.
 - Rebalancing: simulated demand, drop-offs aggregated to the nearest hub, fractional van loads without routing, no multi-day dynamics, one training seed per RL variant, small compute budget.
 - Regulation is from press reports only. Helmet and age rules are unconfirmed.
 - Capex is priced in USD and the pound moved about 15% in 2026.
