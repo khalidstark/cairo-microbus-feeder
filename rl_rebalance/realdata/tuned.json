@@ -1,0 +1,54 @@
+{
+ "threshold": {
+  "best": {
+   "a": 0.5,
+   "La": 2,
+   "b": 0,
+   "hi": 0
+  },
+  "n_configs": 108,
+  "profit_best": 133588.73930791154,
+  "profit_worst": 118242.27403726458
+ },
+ "mincostflow": {
+  "best": {
+   "La": 3,
+   "min_res": 0
+  },
+  "n_configs": 9,
+  "profit_best": 126164.15889011683,
+  "profit_worst": 125144.276269362
+ },
+ "or_mpc": {
+  "best": {
+   "H": 3,
+   "alpha": 0.3,
+   "term": 0.25
+  },
+  "n_configs": 12,
+  "profit_best": 135529.10005374922,
+  "profit_worst": 134331.05428313155
+ },
+ "meta": {
+  "train_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15
+  ],
+  "objective": "mean profit on resampled TRAIN days (Jan 1-24)",
+  "seconds": 433.8951301574707
+ }
+}

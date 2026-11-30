@@ -150,3 +150,8 @@ python3 scripts/rebalance_ablation.py 60; python3 scripts/rebalance_pure_ppo.py;
 python3 scripts/rebalance_figs.py
 ```
 Runtimes (laptop CPU, M-series): simulator about 1 s for 24 no-policy days; evaluation of 5 policies x 3 scenarios x 30 days 92 s; tuning about 9 + 8 min; training 16 min wall (4 DAgger + 12 PPO).
+
+
+## Web replay panel and shared-layer hooks
+`web/js/rebalance.js` (Rebalance mode) animates one representative simulated day from `web/data/rebalance.json` (hub fill colour, van arcs, lost-trip pulses, hourly lost-trip timeline, policy selector, KPIs with CIs). The panel states that demand is simulated.
+Shared layers (`web/js/modes.js`): **Population units** toggle is live (7,276 functional units from `/Users/khalid/projects/_shared_data/population`, exported by `scripts/export_population_layer.py` to `web/data/population_units.geojson`, coloured by people per km2; unit totals are modelled, see that product's README caveats). **Heat layer: not added** because `/Users/khalid/projects/_shared_data/heat/READY` did not exist when checked. Hook: once it exists, export its raster/vector to `web/data/`, set `Modes.lay.heatLayers = (theme) => [deck layers]` and enable the `#lyHeat` button.

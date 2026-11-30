@@ -372,6 +372,7 @@ function setLayers(now) {
   const nodeR = (z) => 160 + 900 * Math.sqrt(z.alight_day / S.maxAlight);
   const dim = sel != null ? 0.45 : 1;
   const L = [];
+  if (window.Modes) L.push(...Modes.under(th));
 
   L.push(new deck.GeoJsonLayer({
     id: 'routes', data: S.routes, stroked: false, filled: false, lineWidthUnits: 'pixels',

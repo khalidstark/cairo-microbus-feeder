@@ -11,7 +11,32 @@ M.click = (info) => M.mods[M.cur] && M.mods[M.cur].click && M.mods[M.cur].click(
 M.hover = (info) => M.mods[M.cur] && M.mods[M.cur].hover && M.mods[M.cur].hover(info);
 M.themeChanged = () => { const m = M.mods[M.cur]; if (m && m.theme) m.theme(); };
 
+/* shared overlay layers: population units (from _shared_data/population) and a documented hook for the heat layer */
+M.lay = { pop: false, popData: null, heat: false };
+M.under = (th) => {
+  const L = [];
+  if (M.lay.pop && M.lay.popData) {
+    const dk = th === 'dark', mx = Math.log10(40000);
+    L.push(new window.deck.GeoJsonLayer({ id: 'pop-units', data: M.lay.popData, stroked: true, filled: true, getLineColor: dk ? [255, 255, 255, 28] : [20, 40, 60, 40], lineWidthMinPixels: 0.5,
+      getFillColor: (f) => { const t = Math.min(1, Math.max(0, Math.log10(1 + f.properties.dens) / mx)), a = Math.round(10 + 85 * t * t); return dk ? [110 + 100 * t, 100 - 20 * t, 200 - 30 * t, a] : [90 + 90 * t, 80, 170 - 20 * t, a + 10]; },
+      pickable: true, autoHighlight: true, highlightColor: [255, 255, 255, 60], updateTriggers: { getFillColor: th } }));
+  }
+  if (M.lay.heat && M.lay.heatLayers) L.push(...M.lay.heatLayers(th));
+  return L;
+};
+M.heatHook = 'Heat layer hook: set Modes.lay.heatLayers = (theme) => [deck layers] once /Users/khalid/projects/_shared_data/heat/READY exists (see docs/REBALANCING.md, section Hooks).';
+function layerBox() {
+  const b = document.createElement('div'); b.id = 'layerBox'; b.className = 'glass';
+  b.innerHTML = '<button id="lyPop" aria-pressed="false" title="Population by functional unit (people per km2)">Population units</button><button id="lyHeat" aria-pressed="false" disabled title="Heat layer: shared product not available yet">Heat (pending)</button>';
+  document.body.appendChild(b);
+  b.querySelector('#lyPop').addEventListener('click', async (e) => {
+    M.lay.pop = !M.lay.pop; e.currentTarget.setAttribute('aria-pressed', M.lay.pop);
+    if (M.lay.pop && !M.lay.popData) { try { M.lay.popData = await fetch('data/population_units.geojson').then((r) => r.json()); } catch (err) { M.lay.pop = false; e.currentTarget.setAttribute('aria-pressed', false); } }
+    C().redraw();
+  });
+}
 M.init = function () {
+  layerBox();
   const brand = document.getElementById('brand'), sw = document.createElement('div');
   sw.id = 'modeSwitch'; sw.setAttribute('role', 'tablist'); sw.setAttribute('aria-label', 'App mode');
   sw.innerHTML = M.order.map(([k, l]) => `<button role="tab" data-mode="${k}" aria-selected="${k === 'explore'}">${l}</button>`).join('') + '<i class="ms-thumb"></i>';

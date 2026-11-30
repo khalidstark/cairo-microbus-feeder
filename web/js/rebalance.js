@@ -10,7 +10,7 @@ const SCN = { base: 'Normal day', surge: 'Demand surge', outage: 'Hub outage' };
 const st = { data: null, scn: 'base', pol: 'or_mpc', t: 0, playing: false, speed: 1, last: 0, loaded: false, hover: null };
 
 function frameAt(frames, t) {                      // interpolated inventory at fractional hour t (frames[h] = end of hour h)
-  const h = Math.min(frames.length - 1, Math.floor(t)), f = t - h, a = h === 0 ? null : frames[h - 1], b = frames[h];
+  t = Math.max(0, Math.min(23.999, t)); const h = Math.min(frames.length - 1, Math.floor(t)), f = t - h, a = h === 0 ? null : frames[h - 1], b = frames[h];
   return { h, f, a, b };
 }
 function cur() { const s = st.data.scenarios[st.scn]; return s[st.pol] || s[Object.keys(s)[0]]; }
@@ -22,10 +22,10 @@ function build() {
   const panel = document.createElement('aside'); panel.id = 'rebPanel'; panel.className = 'glass modepanel'; panel.setAttribute('aria-label', 'Rebalancing replay');
   panel.innerHTML = `<div class="mp-head"><div><p class="eyebrow">Rebalance mode</p><h2>A day of rebalancing</h2></div><span class="ms-badge" id="rbBadge">simulated</span></div>
   <div class="mp-scroll"><p class="mp-lead">Replay one simulated day at the recommended hubs. Hubs fill or drain, vans move vehicles back. Same demand for every policy.</p>
+   <p class="disclaimer" id="rbDisc"></p>
    <div class="ctl"><div class="ctl-top"><label>Scenario</label></div><div class="seg" id="rbScn" role="group" aria-label="Scenario"></div></div>
    <div class="ctl"><div class="ctl-top"><label>Policy</label><output id="rbPolHint"></output></div><div class="pol-list" id="rbPol"></div></div>
-   <div class="legend3" id="rbLegend"></div>
-   <p class="disclaimer" id="rbDisc"></p></div>`;
+   <div class="legend3" id="rbLegend"></div></div>`;
   document.body.appendChild(panel);
   const kp = document.createElement('section'); kp.id = 'rebKpis'; kp.className = 'glass xkpis'; kp.setAttribute('aria-live', 'polite'); document.body.appendChild(kp);
   const bar = document.createElement('section'); bar.id = 'rebBar'; bar.className = 'glass';
@@ -52,7 +52,7 @@ function refresh() {
   const cp = cur();
   $('rebKpis').innerHTML = [
     ['Service rate', pct(k.service_rate), 'of simulated trips served' + ci(cp, 'service_rate')], ['Lost trips', fmt(k.lost_trips), (base && st.pol !== 'none' ? d('lost_trips', -1) : 'no vehicle at hub') + ci(cp, 'lost_trips')],
-    ['Relocation', fmt(k.reloc_km) + ' km', 'van distance'], ['Cost', fmt(k.cost_egp / 1000, 1) + 'k', 'EGP incl. lost-trip penalty'], ['CO₂', fmt(k.co2_kg) + ' kg', 'vans, net of nothing']
+    ['Relocation', fmt(k.reloc_km) + ' km', 'van distance'], ['Cost', (k.cost_egp / 1000).toFixed(1) + 'k', 'EGP incl. lost-trip penalty'], ['Net CO₂', fmt(k.co2_kg) + ' kg', 'per day, negative = saved']
   ].map((x, i) => `<div class="kpi${i === 2 || i === 4 ? ' hide-s' : ''}"><span class="k-l">${x[0]}</span><b>${x[1]}</b><span class="k-s">${x[2]}</span></div>`).join('');
   upd(); Cx().redraw();
 }
@@ -73,7 +73,7 @@ function play(on) {
   if (on) Cx().kick();
 }
 function animating() { return st.loaded && true; }
-function tick(now) { if (st.playing) { st.t += ((now - st.last) / 1000) * st.speed * 0.9; if (st.t >= 24) st.t = 0; upd(); } st.last = now; }
+function tick(now) { if (st.playing) { st.t = Math.max(0, st.t + Math.max(0, now - st.last) / 1000 * st.speed * 0.9); if (st.t >= 24) st.t = 0; upd(); } st.last = now; }
 
 function layers(th, now) {
   if (!st.loaded) return [];

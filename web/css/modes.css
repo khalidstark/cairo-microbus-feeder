@@ -85,3 +85,10 @@ body.mode-rebal.has-detail #actions { right: 20px; }
 .modepanel .ctl { padding: 4px 0 6px; }
 .modepanel input[type=range] { height: 30px; }
 .modepanel .hint { margin-top: 0; }
+
+#layerBox { position: fixed; z-index: 5; top: 76px; right: 20px; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; }
+#layerBox button { min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; background: none; font-size: 12px; font-weight: 600; text-align: left; color: var(--muted); }
+#layerBox button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--accent); }
+#layerBox button:disabled { opacity: .45; cursor: not-allowed; }
+body.has-detail #layerBox { right: 420px; }
+@media (max-width: 820px) { #layerBox { top: 190px; right: 10px; } body.has-detail #layerBox, body.ctl-open #layerBox { display: none; } body.mode-rebal #layerBox { top: 190px; } }
