@@ -1,40 +1,274 @@
 {
-  "_meta": {
-    "value": null, "low": null, "high": null, "unit": "n/a",
-    "source": "see per-key source",
-    "note": "Compiled 2026-11-29. 'source' is a URL only where a figure was actually found; otherwise 'FLAGGED assumption' (plausible range, NOT sourced). Several URL-sourced keys are still partly derived/old - read the note. Model formulas in docs/BUSINESS_MODEL.md."
-  },
-  "vehicle_capex_egp": {"value": 26900, "low": 18800, "high": 43000, "unit": "EGP/vehicle", "source": "FLAGGED assumption (anchored on 2018-19 US benchmarks https://www.cfodive.com/news/dockless-scooters-profitability-forecast-lime-bird/568041/ : Gartner min ~USD 350, Bird paid USD 360-551)", "note": "= USD 500 x 53.8. No 2023-26 shared-fleet capex found. Import duty/customs and Segway-Ninebot fleet quotes not found. Consumer retail Ninebot Max G30 ~USD 430-650 (notebookcheck 2025)."},
-  "vehicle_life_months": {"value": 24, "low": 9, "high": 48, "unit": "months", "source": "FLAGGED assumption (range from https://oversharing.substack.com/p/shared-scooters-dont-last-long Louisville 2018 avg 28 days; Lime 18+ months and Bird ~12 months per https://www.cfodive.com/news/dockless-scooters-profitability-forecast-lime-bird/568041/; Voi CEO claims ~8 years https://zagdaily.com/micromobility/vois-vehicle-lifespan-a-big-factor-in-first-profitable-year/)", "note": "Default 24 mo for rough Cairo conditions with robust 2024-class hardware. Voi 8-year figure is a CEO claim for a Nordic/European, seasonal, well-maintained fleet; do not transfer."},
-  "battery_swap_cost_per_swap_egp": {"value": 15, "low": 8, "high": 30, "unit": "EGP/swap", "source": "FLAGGED assumption", "note": "No published per-swap cost found. Built bottom-up: ~15 min loaded field labour at EGP ~40/h (from min wage EGP 7,000/mo https://tradingeconomics.com/egypt/minimum-wages) + van/fuel + ~0.5 kWh electricity. Bird 2018 charging cost USD 1.72/ride (gig juicers) is the only sourced comparator."},
-  "ops_cost_per_vehicle_month_egp": {"value": 800, "low": 450, "high": 1500, "unit": "EGP/vehicle/month", "source": "FLAGGED assumption", "note": "Rebalancing + maintenance/parts + warehouse + customer support, EXCLUDING battery swaps, insurance, theft, central overhead. Comparator: Bird 2018 repairs USD 0.51 + support USD 0.06 per ride (https://oversharing.substack.com/p/shared-scooters-dont-last-long). Central overhead modelled separately at EGP 400 (flagged)."},
-  "insurance_per_vehicle_month_egp": {"value": 60, "low": 20, "high": 300, "unit": "EGP/vehicle/month", "source": "FLAGGED assumption", "note": "Press-reported private e-scooter licence incl. plate/insurance/inspection ~EGP 250/yr (https://www.recordinglaw.com/world-laws/world-e-scooter-laws/egypt-e-scooter-laws/, secondary). Commercial third-party liability for a fleet not quoted anywhere found. Bird 2018: USD 0.05/ride."},
-  "theft_loss_rate_annual": {"value": 0.10, "low": 0.03, "high": 0.40, "unit": "fraction of fleet/year", "source": "FLAGGED assumption (anchors: Levy <0.5%/yr vendor claim https://fleets.levyelectric.com/help/fleet-management/vehicle-lifecycle ; Lime <1% vandalised US 2018; Wind Paris ~10% PER MONTH 2019 - see https://www.romania-insider.com/society/electric-scooters-bucharest-theft and search results)", "note": "Sources span >100x. Gated compounds/campuses plausibly low end; open street (where Cairo/Giza bans apply anyway) high end. No Egypt data."},
-  "fare_unlock_egp": {"value": 8, "low": 6, "high": 12, "unit": "EGP", "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (2022: scooter EGP 6 unlock, e-bike EGP 8)", "note": "4-year-old price; 2026 value of 8 is FLAGGED extrapolation (EGP lost ~3x vs USD since 2022). Current Rabbit app price not found."},
-  "fare_per_min_egp": {"value": 1.5, "low": 1.0, "high": 2.5, "unit": "EGP/min", "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (2022: scooter EGP 1.00/min, e-bike EGP 1.25/min)", "note": "2022 price; 1.5 is FLAGGED 2026 extrapolation."},
-  "avg_ride_min": {"value": 12.5, "low": 8, "high": 18, "unit": "min", "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (Rabbit: typical trips 12-13 min)", "note": "Rabbit self-reported, 2022. Louisville Bird 2018 avg 18 min."},
-  "avg_ride_km": {"value": 2.0, "low": 1.0, "high": 3.0, "unit": "km", "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (Rabbit: trips cover 1-3 km)", "note": "Midpoint of Rabbit's stated 1-3 km."},
-  "electricity_tariff_egp_kwh": {"value": 2.3, "low": 1.5, "high": 3.0, "unit": "EGP/kWh", "source": "FLAGGED assumption (partial: EgyptERA FY24/25 commercial first bracket 0.85 https://egyptera.org/en/Tarrif2024N.aspx ; commercial +~20% from Apr 2026 https://egyptianstreets.com/2026/04/05/egypt-raises-electricity-tariffs-for-high-use-households-and-commercial-users-starting-in-april)", "note": "Exact 2026 commercial bracket EGP/kWh not confirmed; an undated aggregator quoted ~1.94 for business (x1.2 = ~2.3). Electricity is negligible (<EGP 0.2/ride) so error here does not matter."},
-  "kwh_per_100km_escooter": {"value": 1.9, "low": 1.6, "high": 2.5, "unit": "kWh/100km (at the wall)", "source": "https://research.chalmers.se/publication/548649 (riding 15.9 Wh/km => 1.59 kWh/100km); +~20% charging loss FLAGGED", "note": "Chalmers/Jia & Gao 2025, 100 EU cities. Idle draw 1.5 W also reported."},
-  "ebike_kwh_per_100km": {"value": 1.5, "low": 1.0, "high": 2.5, "unit": "kWh/100km", "source": "FLAGGED assumption", "note": "No source retrieved; typical pedelec literature range 1-2 kWh/100km, rider-dependent."},
-  "grid_gco2_kwh": {"value": 440, "low": 330, "high": 500, "unit": "gCO2e/kWh", "source": "https://www.lowcarbonpower.org/region/Egypt (search snippet: 442 gCO2eq/kWh for 2025, not opened - site unreachable from fetch tool); gas = 80% of generation 2025 per Ember via https://climateactiontracker.org/countries/egypt/policies-action/", "note": "Could not retrieve Ember CSV. OWID shows 239.79 (unit unclear). Treat as ~+/-25%. Immaterial: electricity is ~7 g/km of the ride footprint."},
-  "car_gco2_km": {"value": 220, "low": 160, "high": 280, "unit": "gCO2/km (tailpipe, real-world congested)", "source": "FLAGGED assumption (derived: EU real-world petrol cars 2022 gap = 29 g/km = 21.1% above official, i.e. ~166 g/km, https://climate.ec.europa.eu/news-other-reads/news/publication-real-world-co2-emissions-and-fuel-consumption-cars-and-vans-collected-2022-2024-07-26_en ; uplift for older Cairo fleet + stop-go)", "note": "No Cairo-specific measurement found. Gasoline 2.31 kg CO2/L is standard IPCC factor (from memory, not fetched)."},
-  "escooter_lifecycle_gco2_km": {"value": 60, "low": 30, "high": 130, "unit": "gCO2e/passenger-km", "source": "Literature range: 46 g/pkm EU screening LCA https://www.hochschule-bochum.de/en/sustainable-technologies-lab/overview/screening-lca-e-scooter-sharing-update/ ; Hollingsworth et al. 2019 ERL 202 g/passenger-mile (=125 g/km) at ~1 yr life, 141 g/mile (=88 g/km) at 2 yr https://ui.adsabs.harvard.edu/abs/2019ERL....14h4031H ; Chalmers 115.6 kg CO2e fixed manufacturing per scooter https://research.chalmers.se/publication/548649", "note": "Value 60 is FLAGGED central pick for 24-mo life incl. manufacture + van ops + Egypt grid. Strongly lifetime-km dependent. Hollingsworth per-mile figures converted by me (/1.609)."},
-  "mode_shift_from_car_share": {"value": 0.15, "low": 0.05, "high": 0.40, "unit": "fraction of trips", "source": "FLAGGED assumption for Cairo (no Egyptian survey found). Literature: NACTO 2019 7 US cities 45% personal/rideshare car, 28% walk, 9% transit; UC ITS ~20 US cities median 41% car/36% walk (both via https://www.energy.gov/eere/vehicles/articles/fotw-1162-november-30-2020-shared-micromobility-replacing-car-trips and DOE FOTW 1370 https://www.energy.gov/cmei/vehicles/articles/fotw-1370-november-25-2024-north-america-37-shared-micromobility-trips); Bayreuth DE survey 8% car/31% walk", "note": "Station first/last-mile in Cairo is mostly walking + microbus/tuk-tuk/ride-hail; low car share chosen deliberately. ITF 2020 'Safe Micromobility' and the 'Reck 2022 Sci Adv' paper were NOT retrieved/verified (Reck, Martin & Axhausen 2022 is Transp. Res. D 102:103134, https://www.research-collection.ethz.ch/handle/20.500.11850/522641 - it finds shared e-scooters emit MORE than the modes they replace)."},
-  "mode_shift_from_walk_share": {"value": 0.30, "low": 0.20, "high": 0.45, "unit": "fraction of trips", "source": "FLAGGED assumption (US/DE survey anchors above: 28-36% walk)", "note": "Walk-substitution is a net CO2 and health negative, but is the real 'last-mile' use case at stations."},
-  "mode_shift_from_paratransit_share": {"value": 0.35, "low": 0.15, "high": 0.55, "unit": "fraction of trips (microbus/tuk-tuk/ride-hail motorbike/taxi)", "source": "FLAGGED assumption", "note": "No source. Plausible given 2-4 km access trips in Cairo but unmeasured. Remaining ~20% = metro/bus/other/no trip."},
-  "usd_egp": {"value": 53.8, "low": 47.7, "high": 56.0, "unit": "EGP per USD", "source": "https://arabfinance.com/en/news/newdetails/usd-egp-exchange-rate-on-november-15-2026", "note": "NBE/Banque Misr 15 Nov 2026: 53.74 buy / 53.84 sell. Record ~55.3 on 22 Oct 2026 (Ahram); ~47.7-48.0 pre Feb-2026 conflict. CBE official rate not retrieved."},
-  "metro_fare_egp": {"value": 10, "low": 10, "high": 20, "unit": "EGP/trip", "source": "https://egyptianstreets.com/2026/03/27/egypt-raises-train-and-metro-ticket-prices-starting-today/ (via search summary: <=9 stations EGP 10, <=16 EGP 12, <=23 EGP 15, <=39 EGP 20, from 27 Mar 2026)", "note": "Cairo Metro Lines 1-3. Search summary read, article page not opened."},
-  "monorail_fare_egp": {"value": 20, "low": 20, "high": 80, "unit": "EGP/trip", "source": "https://egyptianstreets.com/2026/05/09/egypt-announced-monorail-ticket-prices/ (opened: <=5 stations 20; 10 stn 40; 15 stn 55; full 22 stn 80; effective 9 May 2026; monthly pass EGP 600-2,400)", "note": "East Nile Monorail. 50% discount seniors/disabled."},
-  "lrt_fare_egp": {"value": 10, "low": 10, "high": 45, "unit": "EGP/trip", "source": "FLAGGED assumption (only a Feb 2026 snippet 'from EGP 10' https://scenenow.com/Buzz/Ticket-Prices-Revealed-for-New-Electric-Train-Lines ; monthly sub ~EGP 300 for 3 stations; not opened)", "note": "No verified 2026 LRT fare table found. Use as minimum fare only."},
-  "uber_2to4km_fare_egp": {"value": 50, "low": 30, "high": 80, "unit": "EGP/trip", "source": "FLAGGED assumption (derived from 2019 UberX Cairo card https://www.uber.com/eg/en/blog/fuel-price-increase/ : base 7.25 + 2.70/km + 0.40/min, min 12 => EGP ~15 (2 km) to ~23 (4 km) in 2019; scaled ~2.5x for 2019-26 inflation/fuel)", "note": "No 2026 Uber/Careem rate card found. Uber 'Scooter' in Cairo is a MOTORBIKE product (2019 card base 3.5 + 1.48/km), not an e-scooter; no Uber e-scooter service found in Cairo."},
-  "rides_per_vehicle_day_benchmark": {"value": 3.5, "low": 2.2, "high": 10, "unit": "rides/vehicle/day", "source": "Voi FY2024 2.20 trips/vehicle/day, peak ~10, off-peak ~2 https://zagdaily.com/micromobility/vois-vehicle-lifespan-a-big-factor-in-first-profitable-year/ ; Bird Louisville 2018 3.49 https://oversharing.substack.com/p/shared-scooters-dont-last-long", "note": "Mature European/US fleets. No Egyptian figure published. Rabbit claims >1M rides, ~450k users, 7 cities (Oct 2024, https://www.menabytes.com/rabbit-mobility-1-3-million/) but no fleet size, so rides/vehicle/day is not derivable. Lime S-1 (May 2026) has unit economics but was not retrievable."},
-  "station_hub_capex_egp": {"value": 15000, "low": 5000, "high": 40000, "unit": "EGP/zone", "source": "FLAGGED assumption", "note": "Paint/stencil parking boxes, signage, geofence config, 1 day install, for ~10 vehicle bays. No tender or quote found. Excludes any station-operator/NAT licence fee."},
-  "vehicles_per_zone_default": {"value": 10, "low": 6, "high": 20, "unit": "vehicles/zone", "source": "FLAGGED assumption", "note": "Design default for a station zone; too few vehicles hurts availability, too many dilutes utilisation."},
-  "central_overhead_per_vehicle_month_egp": {"value": 400, "low": 200, "high": 900, "unit": "EGP/vehicle/month", "source": "FLAGGED assumption", "note": "App/backend, support, management, warehouse rent, marketing; scale-dependent. Not in the requested key list but used by the break-even model."},
-  "realised_fare_factor": {"value": 0.85, "low": 0.7, "high": 1.0, "unit": "fraction of list fare", "source": "FLAGGED assumption", "note": "Promos, student pass, free minutes. Used by the break-even model."},
-  "payment_fee_rate": {"value": 0.03, "low": 0.02, "high": 0.11, "unit": "fraction of revenue", "source": "FLAGGED assumption (Bird 2018 card fees were USD 0.41 on USD 3.70 = 11%, https://oversharing.substack.com/p/shared-scooters-dont-last-long)", "note": "Egyptian wallet/card MDR not found."},
-  "min_wage_egp_month": {"value": 7000, "low": 7000, "high": 8000, "unit": "EGP/month", "source": "https://tradingeconomics.com/egypt/minimum-wages ; Bloomberg Law https://news.bloomberglaw.com/payroll/egypt-raises-minimum-wage-for-private-sector-to-egp7-000-month", "note": "Private-sector minimum from 1 Mar 2025; public-sector EGP 8,000 from Jul 2026 (secondary, hellopebl)."},
-  "avg_monthly_wage_egp": {"value": 6336, "low": 5005, "high": 6833, "unit": "EGP/month", "source": "https://www.hivedesk.com/salary-guides/egypt (cites CAPMAS 2024 bulletin; secondary, CAPMAS not opened)", "note": "2024 average; 2023 was 5,005. Private-sector avg 5,796."},
-  "cairo_bike_student_annual_egp": {"value": 200, "low": 200, "high": 600, "unit": "EGP/year", "source": "https://scenenow.com/Society/cairo-bikes-announces-big-annual-discounts-for-students", "note": "Aug 2022: regular EGP 600/yr, students EGP 200/yr, student hourly EGP 0.70 vs EGP 1. Heavily subsidised public scheme; 2026 prices not found."}
+ "_meta": {
+  "value": null,
+  "low": null,
+  "high": null,
+  "unit": "n/a",
+  "source": "see per-key source",
+  "note": "Compiled 2026-11-29. 'source' is a URL only where a figure was actually found; otherwise 'FLAGGED assumption' (plausible range, NOT sourced). Several URL-sourced keys are still partly derived/old - read the note. Model formulas in docs/BUSINESS_MODEL.md. Feeder audit 2026-11-30: values unchanged; notes on vehicle_capex_egp, metro_fare_egp, uber_2to4km_fare_egp and fare_unlock_egp extended with sources checked that day."
+ },
+ "vehicle_capex_egp": {
+  "value": 26900,
+  "low": 18800,
+  "high": 43000,
+  "unit": "EGP/vehicle",
+  "source": "FLAGGED assumption (anchored on 2018-19 US benchmarks https://www.cfodive.com/news/dockless-scooters-profitability-forecast-lime-bird/568041/ : Gartner min ~USD 350, Bird paid USD 360-551)",
+  "note": "= USD 500 x 53.8. No 2023-26 shared-fleet capex found. Import duty/customs and Segway-Ninebot fleet quotes not found. Consumer retail Ninebot Max G30 ~USD 430-650 (notebookcheck 2025). Audit 2026-11-30: Egyptian retail prices for consumer e-scooters, EGP 13,999-47,000, median of 7 priced models EGP 25,000 (Banker News, 25 Nov 2025, https://banker.news/118461). Retail, not fleet-grade; the value stays an assumption."
+ },
+ "vehicle_life_months": {
+  "value": 24,
+  "low": 9,
+  "high": 48,
+  "unit": "months",
+  "source": "FLAGGED assumption (range from https://oversharing.substack.com/p/shared-scooters-dont-last-long Louisville 2018 avg 28 days; Lime 18+ months and Bird ~12 months per https://www.cfodive.com/news/dockless-scooters-profitability-forecast-lime-bird/568041/; Voi CEO claims ~8 years https://zagdaily.com/micromobility/vois-vehicle-lifespan-a-big-factor-in-first-profitable-year/)",
+  "note": "Default 24 mo for rough Cairo conditions with robust 2024-class hardware. Voi 8-year figure is a CEO claim for a Nordic/European, seasonal, well-maintained fleet; do not transfer."
+ },
+ "battery_swap_cost_per_swap_egp": {
+  "value": 15,
+  "low": 8,
+  "high": 30,
+  "unit": "EGP/swap",
+  "source": "FLAGGED assumption",
+  "note": "No published per-swap cost found. Built bottom-up: ~15 min loaded field labour at EGP ~40/h (from min wage EGP 7,000/mo https://tradingeconomics.com/egypt/minimum-wages) + van/fuel + ~0.5 kWh electricity. Bird 2018 charging cost USD 1.72/ride (gig juicers) is the only sourced comparator."
+ },
+ "ops_cost_per_vehicle_month_egp": {
+  "value": 800,
+  "low": 450,
+  "high": 1500,
+  "unit": "EGP/vehicle/month",
+  "source": "FLAGGED assumption",
+  "note": "Rebalancing + maintenance/parts + warehouse + customer support, EXCLUDING battery swaps, insurance, theft, central overhead. Comparator: Bird 2018 repairs USD 0.51 + support USD 0.06 per ride (https://oversharing.substack.com/p/shared-scooters-dont-last-long). Central overhead modelled separately at EGP 400 (flagged)."
+ },
+ "insurance_per_vehicle_month_egp": {
+  "value": 60,
+  "low": 20,
+  "high": 300,
+  "unit": "EGP/vehicle/month",
+  "source": "FLAGGED assumption",
+  "note": "Press-reported private e-scooter licence incl. plate/insurance/inspection ~EGP 250/yr (https://www.recordinglaw.com/world-laws/world-e-scooter-laws/egypt-e-scooter-laws/, secondary). Commercial third-party liability for a fleet not quoted anywhere found. Bird 2018: USD 0.05/ride."
+ },
+ "theft_loss_rate_annual": {
+  "value": 0.1,
+  "low": 0.03,
+  "high": 0.4,
+  "unit": "fraction of fleet/year",
+  "source": "FLAGGED assumption (anchors: Levy <0.5%/yr vendor claim https://fleets.levyelectric.com/help/fleet-management/vehicle-lifecycle ; Lime <1% vandalised US 2018; Wind Paris ~10% PER MONTH 2019 - see https://www.romania-insider.com/society/electric-scooters-bucharest-theft and search results)",
+  "note": "Sources span >100x. Gated compounds/campuses plausibly low end; open street (where Cairo/Giza bans apply anyway) high end. No Egypt data."
+ },
+ "fare_unlock_egp": {
+  "value": 8,
+  "low": 6,
+  "high": 12,
+  "unit": "EGP",
+  "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (2022: scooter EGP 6 unlock, e-bike EGP 8)",
+  "note": "4-year-old price; 2026 value of 8 is FLAGGED extrapolation (EGP lost ~3x vs USD since 2022). Current Rabbit app price not found. Audit 2026-11-30: no 2025-26 Rabbit price found by search; still the 2022 list extrapolated."
+ },
+ "fare_per_min_egp": {
+  "value": 1.5,
+  "low": 1.0,
+  "high": 2.5,
+  "unit": "EGP/min",
+  "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (2022: scooter EGP 1.00/min, e-bike EGP 1.25/min)",
+  "note": "2022 price; 1.5 is FLAGGED 2026 extrapolation."
+ },
+ "avg_ride_min": {
+  "value": 12.5,
+  "low": 8,
+  "high": 18,
+  "unit": "min",
+  "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (Rabbit: typical trips 12-13 min)",
+  "note": "Rabbit self-reported, 2022. Louisville Bird 2018 avg 18 min."
+ },
+ "avg_ride_km": {
+  "value": 2.0,
+  "low": 1.0,
+  "high": 3.0,
+  "unit": "km",
+  "source": "https://egyptianstreets.com/2022/02/09/rabbit-transforming-transportation-while-reducing-carbon-footprint-in-egypt/ (Rabbit: trips cover 1-3 km)",
+  "note": "Midpoint of Rabbit's stated 1-3 km."
+ },
+ "electricity_tariff_egp_kwh": {
+  "value": 2.3,
+  "low": 1.5,
+  "high": 3.0,
+  "unit": "EGP/kWh",
+  "source": "FLAGGED assumption (partial: EgyptERA FY24/25 commercial first bracket 0.85 https://egyptera.org/en/Tarrif2024N.aspx ; commercial +~20% from Apr 2026 https://egyptianstreets.com/2026/04/05/egypt-raises-electricity-tariffs-for-high-use-households-and-commercial-users-starting-in-april)",
+  "note": "Exact 2026 commercial bracket EGP/kWh not confirmed; an undated aggregator quoted ~1.94 for business (x1.2 = ~2.3). Electricity is negligible (<EGP 0.2/ride) so error here does not matter."
+ },
+ "kwh_per_100km_escooter": {
+  "value": 1.9,
+  "low": 1.6,
+  "high": 2.5,
+  "unit": "kWh/100km (at the wall)",
+  "source": "https://research.chalmers.se/publication/548649 (riding 15.9 Wh/km => 1.59 kWh/100km); +~20% charging loss FLAGGED",
+  "note": "Chalmers/Jia & Gao 2025, 100 EU cities. Idle draw 1.5 W also reported."
+ },
+ "ebike_kwh_per_100km": {
+  "value": 1.5,
+  "low": 1.0,
+  "high": 2.5,
+  "unit": "kWh/100km",
+  "source": "FLAGGED assumption",
+  "note": "No source retrieved; typical pedelec literature range 1-2 kWh/100km, rider-dependent."
+ },
+ "grid_gco2_kwh": {
+  "value": 440,
+  "low": 330,
+  "high": 500,
+  "unit": "gCO2e/kWh",
+  "source": "https://www.lowcarbonpower.org/region/Egypt (search snippet: 442 gCO2eq/kWh for 2025, not opened - site unreachable from fetch tool); gas = 80% of generation 2025 per Ember via https://climateactiontracker.org/countries/egypt/policies-action/",
+  "note": "Could not retrieve Ember CSV. OWID shows 239.79 (unit unclear). Treat as ~+/-25%. Immaterial: electricity is ~7 g/km of the ride footprint."
+ },
+ "car_gco2_km": {
+  "value": 220,
+  "low": 160,
+  "high": 280,
+  "unit": "gCO2/km (tailpipe, real-world congested)",
+  "source": "FLAGGED assumption (derived: EU real-world petrol cars 2022 gap = 29 g/km = 21.1% above official, i.e. ~166 g/km, https://climate.ec.europa.eu/news-other-reads/news/publication-real-world-co2-emissions-and-fuel-consumption-cars-and-vans-collected-2022-2024-07-26_en ; uplift for older Cairo fleet + stop-go)",
+  "note": "No Cairo-specific measurement found. Gasoline 2.31 kg CO2/L is standard IPCC factor (from memory, not fetched)."
+ },
+ "escooter_lifecycle_gco2_km": {
+  "value": 60,
+  "low": 30,
+  "high": 130,
+  "unit": "gCO2e/passenger-km",
+  "source": "Literature range: 46 g/pkm EU screening LCA https://www.hochschule-bochum.de/en/sustainable-technologies-lab/overview/screening-lca-e-scooter-sharing-update/ ; Hollingsworth et al. 2019 ERL 202 g/passenger-mile (=125 g/km) at ~1 yr life, 141 g/mile (=88 g/km) at 2 yr https://ui.adsabs.harvard.edu/abs/2019ERL....14h4031H ; Chalmers 115.6 kg CO2e fixed manufacturing per scooter https://research.chalmers.se/publication/548649",
+  "note": "Value 60 is FLAGGED central pick for 24-mo life incl. manufacture + van ops + Egypt grid. Strongly lifetime-km dependent. Hollingsworth per-mile figures converted by me (/1.609)."
+ },
+ "mode_shift_from_car_share": {
+  "value": 0.15,
+  "low": 0.05,
+  "high": 0.4,
+  "unit": "fraction of trips",
+  "source": "FLAGGED assumption for Cairo (no Egyptian survey found). Literature: NACTO 2019 7 US cities 45% personal/rideshare car, 28% walk, 9% transit; UC ITS ~20 US cities median 41% car/36% walk (both via https://www.energy.gov/eere/vehicles/articles/fotw-1162-november-30-2020-shared-micromobility-replacing-car-trips and DOE FOTW 1370 https://www.energy.gov/cmei/vehicles/articles/fotw-1370-november-25-2024-north-america-37-shared-micromobility-trips); Bayreuth DE survey 8% car/31% walk",
+  "note": "Station first/last-mile in Cairo is mostly walking + microbus/tuk-tuk/ride-hail; low car share chosen deliberately. ITF 2020 'Safe Micromobility' and the 'Reck 2022 Sci Adv' paper were NOT retrieved/verified (Reck, Martin & Axhausen 2022 is Transp. Res. D 102:103134, https://www.research-collection.ethz.ch/handle/20.500.11850/522641 - it finds shared e-scooters emit MORE than the modes they replace)."
+ },
+ "mode_shift_from_walk_share": {
+  "value": 0.3,
+  "low": 0.2,
+  "high": 0.45,
+  "unit": "fraction of trips",
+  "source": "FLAGGED assumption (US/DE survey anchors above: 28-36% walk)",
+  "note": "Walk-substitution is a net CO2 and health negative, but is the real 'last-mile' use case at stations."
+ },
+ "mode_shift_from_paratransit_share": {
+  "value": 0.35,
+  "low": 0.15,
+  "high": 0.55,
+  "unit": "fraction of trips (microbus/tuk-tuk/ride-hail motorbike/taxi)",
+  "source": "FLAGGED assumption",
+  "note": "No source. Plausible given 2-4 km access trips in Cairo but unmeasured. Remaining ~20% = metro/bus/other/no trip."
+ },
+ "usd_egp": {
+  "value": 53.8,
+  "low": 47.7,
+  "high": 56.0,
+  "unit": "EGP per USD",
+  "source": "https://arabfinance.com/en/news/newdetails/usd-egp-exchange-rate-on-november-15-2026",
+  "note": "NBE/Banque Misr 15 Nov 2026: 53.74 buy / 53.84 sell. Record ~55.3 on 22 Oct 2026 (Ahram); ~47.7-48.0 pre Feb-2026 conflict. CBE official rate not retrieved."
+ },
+ "metro_fare_egp": {
+  "value": 10,
+  "low": 10,
+  "high": 20,
+  "unit": "EGP/trip",
+  "source": "https://egyptianstreets.com/2026/03/27/egypt-raises-train-and-metro-ticket-prices-starting-today/ (via search summary: <=9 stations EGP 10, <=16 EGP 12, <=23 EGP 15, <=39 EGP 20, from 27 Mar 2026)",
+  "note": "Cairo Metro Lines 1-3. Search summary read, article page not opened. Audit 2026-11-30: tiers confirmed on the opened article https://www.masrawy.com/news/news_egypt/details/2026/3/27/2963113 (Ministry of Transport; 20 EGP tier is 'more than 23 and up to 39 stations')."
+ },
+ "monorail_fare_egp": {
+  "value": 20,
+  "low": 20,
+  "high": 80,
+  "unit": "EGP/trip",
+  "source": "https://egyptianstreets.com/2026/05/09/egypt-announced-monorail-ticket-prices/ (opened: <=5 stations 20; 10 stn 40; 15 stn 55; full 22 stn 80; effective 9 May 2026; monthly pass EGP 600-2,400)",
+  "note": "East Nile Monorail. 50% discount seniors/disabled."
+ },
+ "lrt_fare_egp": {
+  "value": 10,
+  "low": 10,
+  "high": 45,
+  "unit": "EGP/trip",
+  "source": "FLAGGED assumption (only a Feb 2026 snippet 'from EGP 10' https://scenenow.com/Buzz/Ticket-Prices-Revealed-for-New-Electric-Train-Lines ; monthly sub ~EGP 300 for 3 stations; not opened)",
+  "note": "No verified 2026 LRT fare table found. Use as minimum fare only."
+ },
+ "uber_2to4km_fare_egp": {
+  "value": 50,
+  "low": 30,
+  "high": 80,
+  "unit": "EGP/trip",
+  "source": "FLAGGED assumption (derived from 2019 UberX Cairo card https://www.uber.com/eg/en/blog/fuel-price-increase/ : base 7.25 + 2.70/km + 0.40/min, min 12 => EGP ~15 (2 km) to ~23 (4 km) in 2019; scaled ~2.5x for 2019-26 inflation/fuel)",
+  "note": "No 2026 Uber/Careem rate card found. Uber 'Scooter' in Cairo is a MOTORBIKE product (2019 card base 3.5 + 1.48/km), not an e-scooter; no Uber e-scooter service found in Cairo. Audit 2026-11-30: dated anchor found: ~7 km Mohandessin-Lazoghly quoted EGP 74 (DiDi), 80 (Uber, InDrive), 110 (Careem) vs EGP 39 on the white-taxi meter (15 incl. first km + 4/km, March 2026 tariff), Masrawy 3 Nov 2026 https://www.masrawy.com/news/news_economy/details/2026/11/3/3072996/ . No 2-4 km quote, so the value stays an assumption."
+ },
+ "rides_per_vehicle_day_benchmark": {
+  "value": 3.5,
+  "low": 2.2,
+  "high": 10,
+  "unit": "rides/vehicle/day",
+  "source": "Voi FY2024 2.20 trips/vehicle/day, peak ~10, off-peak ~2 https://zagdaily.com/micromobility/vois-vehicle-lifespan-a-big-factor-in-first-profitable-year/ ; Bird Louisville 2018 3.49 https://oversharing.substack.com/p/shared-scooters-dont-last-long",
+  "note": "Mature European/US fleets. No Egyptian figure published. Rabbit claims >1M rides, ~450k users, 7 cities (Oct 2024, https://www.menabytes.com/rabbit-mobility-1-3-million/) but no fleet size, so rides/vehicle/day is not derivable. Lime S-1 (May 2026) has unit economics but was not retrievable."
+ },
+ "station_hub_capex_egp": {
+  "value": 15000,
+  "low": 5000,
+  "high": 40000,
+  "unit": "EGP/zone",
+  "source": "FLAGGED assumption",
+  "note": "Paint/stencil parking boxes, signage, geofence config, 1 day install, for ~10 vehicle bays. No tender or quote found. Excludes any station-operator/NAT licence fee."
+ },
+ "vehicles_per_zone_default": {
+  "value": 10,
+  "low": 6,
+  "high": 20,
+  "unit": "vehicles/zone",
+  "source": "FLAGGED assumption",
+  "note": "Design default for a station zone; too few vehicles hurts availability, too many dilutes utilisation."
+ },
+ "central_overhead_per_vehicle_month_egp": {
+  "value": 400,
+  "low": 200,
+  "high": 900,
+  "unit": "EGP/vehicle/month",
+  "source": "FLAGGED assumption",
+  "note": "App/backend, support, management, warehouse rent, marketing; scale-dependent. Not in the requested key list but used by the break-even model."
+ },
+ "realised_fare_factor": {
+  "value": 0.85,
+  "low": 0.7,
+  "high": 1.0,
+  "unit": "fraction of list fare",
+  "source": "FLAGGED assumption",
+  "note": "Promos, student pass, free minutes. Used by the break-even model."
+ },
+ "payment_fee_rate": {
+  "value": 0.03,
+  "low": 0.02,
+  "high": 0.11,
+  "unit": "fraction of revenue",
+  "source": "FLAGGED assumption (Bird 2018 card fees were USD 0.41 on USD 3.70 = 11%, https://oversharing.substack.com/p/shared-scooters-dont-last-long)",
+  "note": "Egyptian wallet/card MDR not found."
+ },
+ "min_wage_egp_month": {
+  "value": 7000,
+  "low": 7000,
+  "high": 8000,
+  "unit": "EGP/month",
+  "source": "https://tradingeconomics.com/egypt/minimum-wages ; Bloomberg Law https://news.bloomberglaw.com/payroll/egypt-raises-minimum-wage-for-private-sector-to-egp7-000-month",
+  "note": "Private-sector minimum from 1 Mar 2025; public-sector EGP 8,000 from Jul 2026 (secondary, hellopebl)."
+ },
+ "avg_monthly_wage_egp": {
+  "value": 6336,
+  "low": 5005,
+  "high": 6833,
+  "unit": "EGP/month",
+  "source": "https://www.hivedesk.com/salary-guides/egypt (cites CAPMAS 2024 bulletin; secondary, CAPMAS not opened)",
+  "note": "2024 average; 2023 was 5,005. Private-sector avg 5,796."
+ },
+ "cairo_bike_student_annual_egp": {
+  "value": 200,
+  "low": 200,
+  "high": 600,
+  "unit": "EGP/year",
+  "source": "https://scenenow.com/Society/cairo-bikes-announces-big-annual-discounts-for-students",
+  "note": "Aug 2022: regular EGP 600/yr, students EGP 200/yr, student hourly EGP 0.70 vs EGP 1. Heavily subsidised public scheme; 2026 prices not found."
+ }
 }
