@@ -151,9 +151,17 @@ function layers(th, now) {
   L.push(new D.ScatterplotLayer({ id: 'p-cand', data: cand, pickable: true, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'pixels', getRadius: (d, { index }) => (st.excl.has(index) ? 4 : 2.6),
     getFillColor: (d, { index }) => (st.excl.has(index) ? rgba(loss, 240) : rgba(dk ? [160, 172, 190] : [90, 105, 125], 150)), updateTriggers: { getFillColor: key, getRadius: key } }));
   const rideOf = (i) => cand[i].band * (1 + cand[i].ret) * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
-  L.push(new D.ScatterplotLayer({ id: 'p-sel-halo', data: st.res.sel, getPosition: (i) => [cand[i].lon, cand[i].lat], radiusUnits: 'pixels', getRadius: (i) => 9 + 1.1 * Math.sqrt(rideOf(i)), getFillColor: rgba(gain, 60), transitions: { getRadius: 250 }, updateTriggers: { getRadius: key + st.p.capture + st.p.fare } }));
-  L.push(new D.ScatterplotLayer({ id: 'p-sel', data: st.res.sel, pickable: true, getPosition: (i) => [cand[i].lon, cand[i].lat], radiusUnits: 'pixels', getRadius: (i) => 5.5 + 0.55 * Math.sqrt(rideOf(i)), getFillColor: rgba(gain, 255), stroked: true,
+  const V3 = window.View3D, d3 = !!(V3 && V3.on), colH = (i) => (6 + 0.8 * rideOf(i)) * (V3 ? V3.hs() : 1);
+  if (d3) {
+    L.push(new D.ColumnLayer({ id: 'p-sel3d', data: st.res.sel, pickable: true, diskResolution: 18, radius: V3.radius(6), extruded: true, getPosition: (i) => [cand[i].lon, cand[i].lat], getElevation: colH,
+      getFillColor: (i) => (st.lock.has(i) ? rgba(gold, 255) : rgba(gain, 245)), material: { ambient: 0.55, diffuse: 0.6, shininess: 24, specularColor: [60, 64, 70] }, autoHighlight: true, highlightColor: dk ? [255, 255, 255, 70] : [0, 0, 0, 50],
+      transitions: { getElevation: 300 }, updateTriggers: { getElevation: key + st.p.capture + st.p.fare + st.p.elast + Cx().map.getZoom(), getFillColor: key } }));
+  } else {
+    L.push(new D.ScatterplotLayer({ id: 'p-sel-halo', data: st.res.sel, getPosition: (i) => [cand[i].lon, cand[i].lat], radiusUnits: 'pixels', getRadius: (i) => 9 + 1.1 * Math.sqrt(rideOf(i)), getFillColor: rgba(gain, 60), transitions: { getRadius: 250 }, updateTriggers: { getRadius: key + st.p.capture + st.p.fare } }));
+    L.push(new D.ScatterplotLayer({ id: 'p-sel', data: st.res.sel, pickable: true, getPosition: (i) => [cand[i].lon, cand[i].lat], radiusUnits: 'pixels', getRadius: (i) => 5.5 + 0.55 * Math.sqrt(rideOf(i)), getFillColor: rgba(gain, 255), stroked: true,
     getLineColor: (i) => (st.lock.has(i) ? rgba(gold, 255) : dk ? [255, 255, 255, 240] : [20, 30, 40, 240]), lineWidthUnits: 'pixels', getLineWidth: (i) => (st.lock.has(i) ? 3 : 1.6), updateTriggers: { getRadius: key + st.p.capture + st.p.fare, getLineColor: key, getLineWidth: key } }));
+  }
+  if (window.Modes) L.push(...window.Modes.hotRings(st.res.sel.map((i) => ({ id: cand[i].id, lon: cand[i].lon, lat: cand[i].lat, viable: true })), th));
   if (st.diff && st.showDiff) {
     L.push(new D.ScatterplotLayer({ id: 'p-d1', data: st.diff.onlyClip, getPosition: (i) => [cand[i].lon, cand[i].lat], radiusUnits: 'pixels', getRadius: 13, filled: false, stroked: true, getLineColor: rgba(loss, 255), lineWidthUnits: 'pixels', getLineWidth: 2.4 }));
     L.push(new D.ScatterplotLayer({ id: 'p-d2', data: st.diff.onlyExact, getPosition: (i) => [cand[i].lon, cand[i].lat], radiusUnits: 'pixels', getRadius: 13, filled: false, stroked: true, getLineColor: rgba(gold, 255), lineWidthUnits: 'pixels', getLineWidth: 2.4 }));
@@ -167,17 +175,21 @@ function click(info) {
     st.blocks.push({ lon: c[0], lat: c[1], r: st.blockR }); schedule(); return;
   }
   if (!info || info.index == null || info.index < 0 || !info.layer) return;
-  const id = info.layer.id; if (id !== 'p-cand' && id !== 'p-sel') return;
-  const i = id === 'p-sel' ? info.object : info.index;
+  const id = info.layer.id; if (id !== 'p-cand' && id !== 'p-sel' && id !== 'p-sel3d') return;
+  const i = id !== 'p-cand' ? info.object : info.index;
   if (st.lock.has(i)) st.lock.delete(i); else if (st.excl.has(i)) { st.excl.delete(i); st.lock.add(i); } else if (st.res.sel.includes(i) && !st.lock.has(i)) st.excl.add(i); else st.excl.add(i);
   schedule();
 }
+function heatLine(id) {
+  const M = window.Modes, h = M && M.lay.heat ? M.heatOf(id) : null;
+  return h ? `<span>Walk instead: ${h.walk.toFixed(0)} min over ${h.lst.toFixed(1)} °C surfaces, ${h.sun.toFixed(0)} min in sun${h.q === 4 ? ' · hottest quarter' : ''}</span>` : '';
+}
 function hover(info) {
   const tip = $('tip'), canvas = Cx().map.getCanvas();
-  if (!info || info.index == null || info.index < 0 || !info.layer || (info.layer.id !== 'p-cand' && info.layer.id !== 'p-sel')) { tip.hidden = true; canvas.style.cursor = st.tool === 'area' ? 'crosshair' : ''; return; }
-  const i = info.layer.id === 'p-sel' ? info.object : info.index, c = st.cand[i], w = c.band * (1 + c.ret) * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
+  if (!info || info.index == null || info.index < 0 || !info.layer || (info.layer.id !== 'p-cand' && info.layer.id !== 'p-sel' && info.layer.id !== 'p-sel3d')) { tip.hidden = true; canvas.style.cursor = st.tool === 'area' ? 'crosshair' : ''; return; }
+  const i = info.layer.id !== 'p-cand' ? info.object : info.index, c = st.cand[i], w = c.band * (1 + c.ret) * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
   const status = st.lock.has(i) ? 'pinned' : st.excl.has(i) ? 'excluded' : st.res.sel.includes(i) ? 'in the plan' : 'not selected';
-  tip.innerHTML = `<b>${Cx().esc(c.name)}</b><span>${status} · ${w.toFixed(0)} rides/day alone · click to ${st.excl.has(i) ? 'pin' : st.lock.has(i) ? 'reset' : 'exclude'}</span>`; tip.hidden = false;
+  tip.innerHTML = `<b>${Cx().esc(c.name)}</b><span>${status} · ${w.toFixed(0)} rides/day alone · click to ${st.excl.has(i) ? 'pin' : st.lock.has(i) ? 'reset' : 'exclude'}</span>` + heatLine(c.id); tip.hidden = false;
   canvas.style.cursor = st.tool === 'area' ? 'crosshair' : 'pointer';
   const tw = tip.offsetWidth, th = tip.offsetHeight; tip.style.left = Math.min(innerWidth - tw - 8, info.x + 16) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - th - 8, info.y + 16)) + 'px';
 }

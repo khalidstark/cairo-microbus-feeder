@@ -35,7 +35,7 @@ function build() {
   document.body.appendChild(bar);
   $('rbScn').innerHTML = Object.keys(st.data.scenarios).map((k) => `<button class="chip${k === st.scn ? ' on' : ''}" data-s="${k}">${SCN[k] || k}</button>`).join('');
   $('rbDisc').innerHTML = '<b>Simulated demand.</b> ' + Cx().esc((st.data.meta && st.data.meta.disclaimer) || 'No Cairo trip records exist. Demand comes from our gravity model, calibrated to real TfC OD trip distances and time of day. Not observed rides.');
-  $('rbLegend').innerHTML = '<div class="lg3"><i class="sw" style="background:rgb(52,200,246)"></i><span><b>Hub fill</b>: cyan balanced, orange nearly empty, violet nearly full</span></div><div class="lg3"><i class="sw" style="background:rgb(255,70,70)"></i><span><b>Red pulse</b>: trips lost in that hour (no vehicle)</span></div><div class="lg3"><i class="sw" style="background:rgb(255,210,63)"></i><span><b>Gold arcs</b>: vans relocating vehicles</span></div>';
+  $('rbLegend').innerHTML = '<div class="lg3"><i class="sw" style="background:rgb(52,200,246)"></i><span><b>Hub fill</b>: cyan balanced, orange nearly empty, violet nearly full</span></div><div class="lg3"><i class="sw" style="background:rgb(255,70,70)"></i><span><b>Red pulse</b>: trips lost in that hour (no vehicle)</span></div><div class="lg3"><i class="sw" style="background:rgb(255,210,63)"></i><span><b>Gold arcs</b>: vans relocating vehicles (in 3D, column height = vehicles at the hub)</span></div>';
   $('rbScn').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; st.scn = b.dataset.s; $('rbScn').querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); refresh(); });
   $('rbPlay').addEventListener('click', () => play(!st.playing));
   $('rbSlider').addEventListener('input', () => { st.t = +$('rbSlider').value; play(false); upd(); });
@@ -86,17 +86,28 @@ function layers(th, now) {
   const pulse = C.REDUCED ? 0.5 : (Math.sin(now / 260) + 1) / 2;
   const moves = (b.moves || []).map((m) => ({ s: hubs[m[0]], t: hubs[m[1]], n: m[2] }));
   const L = [];
-  L.push(new D.ArcLayer({ id: 'r-arcs', data: moves, getSourcePosition: (d) => [d.s.lon, d.s.lat], getTargetPosition: (d) => [d.t.lon, d.t.lat], getSourceColor: [255, 210, 63, 90], getTargetColor: [255, 210, 63, 230], getWidth: (d) => 1.5 + Math.min(5, d.n * 0.6), widthUnits: 'pixels', greatCircle: false, getHeight: 0.3 }));
+  const V3 = window.View3D, d3 = !!(V3 && V3.on), hs = V3 ? V3.hs() : 1, colH = (i) => (5 + 4 * Math.max(0, invAt(i))) * hs;
+  moves.forEach((m) => { const km = C.haversine(m.s.lat, m.s.lon, m.t.lat, m.t.lon); m.path = V3 ? V3.arc([m.s.lon, m.s.lat], [m.t.lon, m.t.lat], 0, d3 ? (24 + 9 * km) * hs : 0, 24) : [[m.s.lon, m.s.lat], [m.t.lon, m.t.lat]]; m.ts = m.path.map((_, k) => 0.08 + 0.84 * (k / (m.path.length - 1))); });
+  const mk = h + '|' + st.scn + st.pol + d3 + hs;
+  if (d3) L.push(new D.PathLayer({ id: 'r-arcs3d', data: moves, getPath: (d) => d.path, getColor: [255, 210, 63, 120], getWidth: (d) => 1.5 + Math.min(5, d.n * 0.6), widthUnits: 'pixels', capRounded: true, jointRounded: true, updateTriggers: { getPath: mk } }));
+  else L.push(new D.ArcLayer({ id: 'r-arcs', data: moves, getSourcePosition: (d) => [d.s.lon, d.s.lat], getTargetPosition: (d) => [d.t.lon, d.t.lat], getSourceColor: [255, 210, 63, 90], getTargetColor: [255, 210, 63, 230], getWidth: (d) => 1.5 + Math.min(5, d.n * 0.6), widthUnits: 'pixels', greatCircle: false, getHeight: 0.3 }));
+  if (!C.REDUCED) L.push(new D.TripsLayer({ id: 'r-vans', data: moves, getPath: (d) => d.path, getTimestamps: (d) => d.ts, getColor: dk ? [255, 236, 150, 255] : [150, 100, 0, 255], widthUnits: 'pixels', getWidth: (d) => 3 + Math.min(5, d.n * 0.6), trailLength: 0.22, currentTime: f, fadeTrail: true, capRounded: true, jointRounded: true, updateTriggers: { getPath: mk, getTimestamps: mk } }));
   L.push(new D.ScatterplotLayer({ id: 'r-lost', data: hubs.map((hb, i) => ({ hb, l: (b.lost || [])[i] || 0 })).filter((d) => d.l > 0), getPosition: (d) => [d.hb.lon, d.hb.lat], radiusUnits: 'pixels', getRadius: (d) => 16 + Math.min(26, d.l * 1.4) + pulse * 6, filled: false, stroked: true, getLineColor: [255, 70, 70, 120 + pulse * 120], lineWidthUnits: 'pixels', getLineWidth: 2, updateTriggers: { getRadius: Math.round(pulse * 20), getLineColor: Math.round(pulse * 20) + '|' + st.t } }));
   const key = Math.round(st.t * 20) + st.scn + st.pol + th;
-  L.push(new D.ScatterplotLayer({ id: 'r-halo', data: hubs, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'pixels', getRadius: (d, { index }) => 9 + 2.2 * Math.sqrt(hubs[index].cap), getFillColor: (d, { index }) => [...col(index), 46], updateTriggers: { getFillColor: key } }));
-  L.push(new D.ScatterplotLayer({ id: 'r-hubs', data: hubs, pickable: true, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'pixels', getRadius: (d, { index }) => 5 + 1.5 * Math.sqrt(Math.max(0, invAt(index))), getFillColor: (d, { index }) => [...col(index), 255], stroked: true,
-    getLineColor: dk ? [255, 255, 255, 230] : [20, 30, 40, 230], lineWidthUnits: 'pixels', getLineWidth: 1.4, updateTriggers: { getRadius: key, getFillColor: key } }));
+  if (d3) {
+    L.push(new D.ScatterplotLayer({ id: 'r-foot', data: hubs, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'meters', getRadius: V3.radius(7) * 1.8, getFillColor: (d, { index }) => [...col(index), 50], updateTriggers: { getFillColor: key, getRadius: C.map.getZoom() } }));
+    L.push(new D.ColumnLayer({ id: 'r-hubs3d', data: hubs, pickable: true, diskResolution: 18, radius: V3.radius(7), extruded: true, getPosition: (d) => [d.lon, d.lat], getElevation: (d, { index }) => colH(index),
+      getFillColor: (d, { index }) => [...col(index), 250], material: { ambient: 0.55, diffuse: 0.6, shininess: 24, specularColor: [60, 64, 70] }, autoHighlight: true, highlightColor: dk ? [255, 255, 255, 70] : [0, 0, 0, 50], updateTriggers: { getElevation: key + hs, getFillColor: key } }));
+  } else {
+    L.push(new D.ScatterplotLayer({ id: 'r-halo', data: hubs, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'pixels', getRadius: (d, { index }) => 9 + 2.2 * Math.sqrt(hubs[index].cap), getFillColor: (d, { index }) => [...col(index), 46], updateTriggers: { getFillColor: key } }));
+    L.push(new D.ScatterplotLayer({ id: 'r-hubs', data: hubs, pickable: true, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'pixels', getRadius: (d, { index }) => 5 + 1.5 * Math.sqrt(Math.max(0, invAt(index))), getFillColor: (d, { index }) => [...col(index), 255], stroked: true,
+      getLineColor: dk ? [255, 255, 255, 230] : [20, 30, 40, 230], lineWidthUnits: 'pixels', getLineWidth: 1.4, updateTriggers: { getRadius: key, getFillColor: key } }));
+  }
   return L;
 }
 function hover(info) {
   const tip = $('tip');
-  if (!info || info.index == null || info.index < 0 || !info.layer || info.layer.id !== 'r-hubs') { tip.hidden = true; return; }
+  if (!info || info.index == null || info.index < 0 || !info.layer || (info.layer.id !== 'r-hubs' && info.layer.id !== 'r-hubs3d')) { tip.hidden = true; return; }
   const hb = st.data.hubs[info.index], { a, b, f } = frameAt(cur().frames, st.t), prev = a ? a.inv[info.index] : hb.fleet0, inv = prev + (b.inv[info.index] - prev) * f;
   tip.innerHTML = `<b>${Cx().esc(hb.name)}</b><span>${Math.round(inv)} of ${hb.cap} vehicles · ${(b.lost || [])[info.index] || 0} trips lost this hour</span>`; tip.hidden = false;
   const w = tip.offsetWidth, h = tip.offsetHeight; tip.style.left = Math.min(innerWidth - w - 8, info.x + 16) + 'px'; tip.style.top = Math.max(8, Math.min(innerHeight - h - 8, info.y + 16)) + 'px';

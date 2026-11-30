@@ -101,7 +101,7 @@ function haversine(a, b, c, d) {
 
 // context for the mode modules (js/modes.js, planner.js, rebalance.js)
 window.CFZ = { kick: () => kick(), S, $, RAMPS, GOLD, REDUCED, isMobile, esc, fmtK, fmtN, fmtSigned, nf0, rgba, ringPath, curve, haversine, pad: () => pad(),
-  get map() { return map; }, get overlay() { return overlay; }, redraw: () => setLayers(performance.now()), theme: () => S.theme };
+  get map() { return map; }, get overlay() { return overlay; }, redraw: () => setLayers(performance.now()), recompute: () => recompute(), theme: () => S.theme };
 
 // ---------- boot ----------
 async function boot() {
@@ -115,8 +115,8 @@ async function boot() {
   document.documentElement.dataset.theme = theme;
 
   const get = (u) => fetch(u).then((r) => r.text()).then((t) => JSON.parse(t.replace(/(-?)\b(Infinity|NaN)\b/g, 'null')));
-  [S.zones, S.arcs, S.tt, S.kpis, S.routes] = await Promise.all([
-    get('data/zones.json'), get('data/arcs.json'), get('data/tomtom.json'), get('data/kpis.json'), get('data/routes.geojson')
+  [S.zones, S.arcs, S.tt, S.kpis, S.routes, S.v2] = await Promise.all([
+    get('data/zones.json'), get('data/arcs.json'), get('data/tomtom.json'), get('data/kpis.json'), get('data/routes.geojson'), get('data/v2.json').catch(() => null)
   ]);
   S.byId = new Map(S.zones.map((z) => [z.id, z]));
   S.maxAlight = Math.max(...S.zones.map((z) => z.alight_day));
@@ -130,6 +130,7 @@ async function boot() {
   recompute();
   applyThemeUi();
   if (window.Modes) Modes.init();
+  if (window.View3D) View3D.init();
 
   const m = /z=(\d+)/.exec(location.hash);
   if (m && S.byId.has(+m[1])) setTimeout(() => select(+m[1]), 900);
@@ -139,7 +140,7 @@ async function boot() {
 function initMap() {
   map = new maplibregl.Map({
     container: 'map', style: STYLES[S.theme], center: [31.25, 30.05], zoom: isMobile() ? 9.9 : 10.7,
-    minZoom: 8, maxZoom: 17, attributionControl: false, pitchWithRotate: false, dragRotate: false, touchPitch: false
+    minZoom: 8, maxZoom: 17, attributionControl: false, dragRotate: false, touchPitch: false
   });
   map.touchZoomRotate.disableRotation();
   map.addControl(new maplibregl.AttributionControl({ compact: true, customAttribution: 'Data: Transport for Cairo, WorldPop, TomTom' }), 'bottom-right');
@@ -159,15 +160,24 @@ function recompute() {
   S.zones.forEach((z, i) => { z._e = S.E[i]; z._c = colorFor(z._e.profit, S.theme); });
   updateKpis();
   updateControlLabels();
-  if (S.sel != null) renderDetail();
+  if (S.sel != null) { if (S.arcData) S.arcData = buildArcs(S.byId.get(S.sel)); renderDetail(); }
+  const d3 = is3D(), lk = $('lgSize');
+  if (lk) lk.lastChild.textContent = d3 ? 'column height = feeder rides / day' : 'circle area = modelled alighting';
+  if (window.Modes && Modes.lay.heatData) {
+    const v = S.zones.filter((z) => z._e.profit > 0), hot = (z) => { const h = Modes.heatOf(z.id); return h && h.q === 4; };
+    Modes.heatNote(Modes.active() ? '' : v.filter(hot).length + ' of ' + v.length + ' profitable zones here have a hottest-quarter walk (' + S.zones.filter(hot).length + ' of the ' + S.zones.length + ' shown).');
+  }
   setLayers(performance.now());
 }
+const is3D = () => !!(window.View3D && View3D.on);
+const colH = (z) => (6 + 0.8 * z._e.rides) * View3D.hs();   // column height: 0.8 screen px per feeder ride per day (metres = px x metres-per-pixel)
 
 function updateKpis() {
   const viable = S.zones.filter((z) => z._e.profit > 0);
   const sum = (f) => viable.reduce((a, z) => a + f(z._e), 0);
   $('kViable').textContent = viable.length;
-  $('kViableS').textContent = 'of top ' + S.zones.length + ' (' + S.kpis.hub.base_all_x.n_candidates + ' scanned)';
+  $('kViableS').textContent = 'of top ' + S.zones.length + ' shown';
+  $('kViableS').title = 'The map shows the top ' + S.zones.length + ' interchanges by modelled demand, of ' + S.kpis.hub.base_all_x.n_candidates + ' candidates scanned';
   $('kRides').textContent = nf0.format(Math.round(sum((e) => e.rides)));
   $('kVeh').textContent = nf0.format(sum((e) => e.fleet));
   $('kCapex').textContent = viable.length ? (sum((e) => e.capex) / 1e6).toFixed(1) + 'M' : '0';
@@ -354,7 +364,7 @@ function buildArcs(z) {
     const path = curve([z.lon, z.lat], [a[0], a[1]], i % 2 ? 0.2 : -0.2);
     const delay = (i / Math.max(1, list.length)) * 0.55;
     return {
-      i, share: a[2], km: a[3], dest: [a[0], a[1]], path,
+      i, share: a[2], km: a[3], dest: [a[0], a[1]], path, path3: window.View3D ? View3D.arc([z.lon, z.lat], [a[0], a[1]], z._e && is3D() ? colH(z) : 0, (26 + 22 * a[3]) * View3D.hs()) : path,
       ts: path.map((_, k) => delay + (k / (path.length - 1)) * 0.95),
       w: 1.6 + (a[2] / maxShare) * 5.4
     };
@@ -370,7 +380,7 @@ function setLayers(now) {
   const pulse = REDUCED ? 0.5 : (Math.sin(now / 420) + 1) / 2;
   const trip = REDUCED ? 0.9 : ((now / 1000) * 0.5) % 1.9;
   const nodeR = (z) => 160 + 900 * Math.sqrt(z.alight_day / S.maxAlight);
-  const dim = sel != null ? 0.45 : 1;
+  const dim = sel != null ? 0.45 : 1, d3 = is3D();
   const L = [];
   if (window.Modes) L.push(...Modes.under(th));
 
@@ -395,11 +405,11 @@ function setLayers(now) {
       getDashArray: [5, 4], dashJustified: true, extensions: [new deck.PathStyleExtension({ dash: true })]
     }));
     L.push(new deck.PathLayer({
-      id: 'arc-base', data: A.arcs, pickable: true, getPath: (d) => d.path, getColor: rgba(gain, th === 'dark' ? 90 : 110),
+      id: 'arc-base', data: A.arcs, pickable: true, getPath: (d) => (d3 ? d.path3 : d.path), updateTriggers: { getPath: d3 + '|' + S.ver }, getColor: rgba(gain, th === 'dark' ? 90 : 110),
       widthUnits: 'pixels', getWidth: (d) => d.w, capRounded: true, jointRounded: true, autoHighlight: true, highlightColor: rgba(gain, 220)
     }));
     L.push(new deck.TripsLayer({
-      id: 'arc-flow', data: A.arcs, getPath: (d) => d.path, getTimestamps: (d) => d.ts, getColor: th === 'dark' ? [190, 240, 255, 255] : [6, 80, 130, 255],
+      id: 'arc-flow', data: A.arcs, getPath: (d) => (d3 ? d.path3 : d.path), updateTriggers: { getPath: d3 + '|' + S.ver }, getTimestamps: (d) => d.ts, getColor: th === 'dark' ? [190, 240, 255, 255] : [6, 80, 130, 255],
       widthUnits: 'pixels', getWidth: (d) => d.w + 0.8, trailLength: 0.5, currentTime: trip, fadeTrail: true, capRounded: true, jointRounded: true
     }));
     L.push(new deck.ScatterplotLayer({
@@ -408,29 +418,47 @@ function setLayers(now) {
     }));
   }
 
-  // nodes
+  // nodes: flat circles, or in 3D columns whose height is feeder rides per day
   const key = S.ver + '|' + S.sel + '|' + th;
-  L.push(new deck.ScatterplotLayer({
-    id: 'halo', data: S.zones, getPosition: (z) => [z.lon, z.lat], getRadius: (z) => nodeR(z) * 1.9, radiusMinPixels: 6, radiusMaxPixels: 28,
-    getFillColor: (z) => rgba(z._c, (th === 'dark' ? 42 : 36) * (z.id === S.sel ? 1 : dim)), updateTriggers: { getFillColor: key }
-  }));
-  L.push(new deck.ScatterplotLayer({
-    id: 'nodes', data: S.zones, pickable: true, getPosition: (z) => [z.lon, z.lat], getRadius: nodeR, radiusMinPixels: 3.5, radiusMaxPixels: 17,
-    getFillColor: (z) => rgba(z._c, z.id === S.sel ? 255 : Math.round(235 * dim + 20)),
-    stroked: true, lineWidthUnits: 'pixels', getLineWidth: (z) => (z._e.profit > 0 ? 1.6 : 0.7),
-    getLineColor: (z) => (z._e.profit > 0 ? (th === 'dark' ? [255, 255, 255, 240] : [20, 30, 40, 240]) : (th === 'dark' ? [0, 0, 0, 90] : [255, 255, 255, 160])),
-    updateTriggers: { getFillColor: key, getLineWidth: key, getLineColor: key }
-  }));
+  if (d3) {
+    L.push(new deck.ScatterplotLayer({
+      id: 'foot', data: S.zones, getPosition: (z) => [z.lon, z.lat], radiusUnits: 'meters', getRadius: View3D.radius(6) * 1.9,
+      getFillColor: (z) => rgba(z._c, (th === 'dark' ? 46 : 40) * (z.id === S.sel ? 1 : dim)), updateTriggers: { getFillColor: key, getRadius: map.getZoom() }
+    }));
+    L.push(new deck.ColumnLayer({
+      id: 'nodes3d', data: S.zones, pickable: true, diskResolution: 18, radius: View3D.radius(6), extruded: true, getPosition: (z) => [z.lon, z.lat], getElevation: colH,
+      getFillColor: (z) => rgba(z._c, z.id === S.sel ? 255 : Math.round(225 * dim + 30)), material: { ambient: 0.55, diffuse: 0.6, shininess: 24, specularColor: [60, 64, 70] },
+      autoHighlight: true, highlightColor: th === 'dark' ? [255, 255, 255, 70] : [0, 0, 0, 50], transitions: { getElevation: 350 },
+      updateTriggers: { getFillColor: key, getElevation: S.ver + '|' + map.getZoom() }
+    }));
+    L.push(new deck.ScatterplotLayer({
+      id: 'caps', data: S.zones.filter((z) => z._e.profit > 0), getPosition: (z) => [z.lon, z.lat, colH(z) + 2], radiusUnits: 'meters', getRadius: View3D.radius(6) * 0.92, filled: false, stroked: true,
+      getLineColor: th === 'dark' ? [255, 255, 255, 235] : [20, 30, 40, 235], lineWidthUnits: 'pixels', getLineWidth: 1.6, updateTriggers: { getPosition: S.ver + '|' + map.getZoom(), getRadius: map.getZoom() }
+    }));
+  } else {
+    L.push(new deck.ScatterplotLayer({
+      id: 'halo', data: S.zones, getPosition: (z) => [z.lon, z.lat], getRadius: (z) => nodeR(z) * 1.9, radiusMinPixels: 6, radiusMaxPixels: 28,
+      getFillColor: (z) => rgba(z._c, (th === 'dark' ? 42 : 36) * (z.id === S.sel ? 1 : dim)), updateTriggers: { getFillColor: key }
+    }));
+    L.push(new deck.ScatterplotLayer({
+      id: 'nodes', data: S.zones, pickable: true, getPosition: (z) => [z.lon, z.lat], getRadius: nodeR, radiusMinPixels: 3.5, radiusMaxPixels: 17,
+      getFillColor: (z) => rgba(z._c, z.id === S.sel ? 255 : Math.round(235 * dim + 20)),
+      stroked: true, lineWidthUnits: 'pixels', getLineWidth: (z) => (z._e.profit > 0 ? 1.6 : 0.7),
+      getLineColor: (z) => (z._e.profit > 0 ? (th === 'dark' ? [255, 255, 255, 240] : [20, 30, 40, 240]) : (th === 'dark' ? [0, 0, 0, 90] : [255, 255, 255, 160])),
+      updateTriggers: { getFillColor: key, getLineWidth: key, getLineColor: key }
+    }));
+  }
+  if (window.Modes) L.push(...Modes.hotRings(S.zones.map((z) => ({ id: z.id, lon: z.lon, lat: z.lat, viable: z._e.profit > 0 })), th));
 
   if (S.pilot) {
     const pz = S.pilotIds.map((id, i) => ({ z: S.byId.get(id), n: i + 1 }));
     L.push(new deck.ScatterplotLayer({
-      id: 'pilot-ring', data: pz, getPosition: (d) => [d.z.lon, d.z.lat], radiusUnits: 'pixels', getRadius: 17 + pulse * 7,
+      id: 'pilot-ring', data: pz, billboard: true, getPosition: (d) => [d.z.lon, d.z.lat, d3 ? colH(d.z) : 0], radiusUnits: 'pixels', getRadius: 17 + pulse * 7,
       filled: false, stroked: true, getLineColor: rgba(gold, 230 - pulse * 120), lineWidthUnits: 'pixels', getLineWidth: 2.4,
       updateTriggers: { getRadius: Math.round(pulse * 20) }
     }));
     L.push(new deck.TextLayer({
-      id: 'pilot-n', data: pz, getPosition: (d) => [d.z.lon, d.z.lat], getText: (d) => String(d.n), getSize: 15, getColor: rgba(gold, 255),
+      id: 'pilot-n', data: pz, getPosition: (d) => [d.z.lon, d.z.lat, d3 ? colH(d.z) : 0], getText: (d) => String(d.n), getSize: 15, getColor: rgba(gold, 255),
       getPixelOffset: [0, -30], fontWeight: 700, fontFamily: 'Fraunces, Georgia, serif', outlineWidth: 4, outlineColor: th === 'dark' ? [10, 14, 20, 255] : [255, 255, 255, 255], fontSettings: { sdf: true }, getTextAnchor: 'middle', getAlignmentBaseline: 'center'
     }));
   }
@@ -460,17 +488,19 @@ function kick() {
 // ---------- hover / click ----------
 function onClick(info) {
   if (window.Modes && Modes.active()) return Modes.click(info);
-  if (info.layer && info.layer.id === 'nodes' && info.object) select(info.object.id);
+  if (info.layer && (info.layer.id === 'nodes' || info.layer.id === 'nodes3d') && info.object) select(info.object.id);
 }
 function onHover(info) {
   if (window.Modes && Modes.active()) return Modes.hover(info);
   const tip = $('tip');
   const canvas = map.getCanvas();
   if (!info || !info.object || !info.layer || isMobile() && false) { tip.hidden = true; canvas.style.cursor = ''; return; }
-  const id = info.layer.id, o = info.object;
+  const id = info.layer.id === 'nodes3d' ? 'nodes' : info.layer.id, o = info.object;
   let html = '';
   if (id === 'nodes') {
-    html = `<b>${esc(o.name)}</b><span>${fmtSigned(o._e.profit)} EGP/month · ${nf0.format(Math.round(o._e.rides))} rides/day · ${o._e.fleet} vehicles</span>`;
+    const ht = window.Modes && Modes.lay.heat ? Modes.heatOf(o.id) : null;
+    html = `<b>${esc(o.name)}</b><span>${fmtSigned(o._e.profit)} EGP/month · ${nf0.format(Math.round(o._e.rides))} rides/day · ${o._e.fleet} vehicles</span>` +
+      (ht ? `<span>Walk instead: ${ht.walk.toFixed(0)} min over ${ht.lst.toFixed(1)} °C surfaces, ${ht.sun.toFixed(0)} min in sun${ht.q === 4 ? ' · hottest quarter' : ''}</span>` : '');
   } else if (id === 'arc-base' || id === 'dest') {
     const z = S.byId.get(S.sel);
     html = `<b>${o.km.toFixed(2)} km onward</b><span>${(o.share * 100).toFixed(1)}% of ${esc(z.name)}'s onward flow · about ${(z._e.rides * o.share).toFixed(1)} rides/day</span>`;
@@ -569,6 +599,18 @@ function mcBar() {
     <line x1="${X(0)}" x2="${X(0)}" y1="10" y2="32" stroke="var(--text)"/><circle cx="${X(p50)}" cy="21" r="5" fill="var(--panel-solid)" stroke="var(--text)" stroke-width="2"/>
     <text x="6" y="46">p5 ${fmtK(p5)}</text><text x="${X(p50)}" y="46" text-anchor="middle" style="fill:var(--text)">median ${fmtK(p50)}</text><text x="${W - 6}" y="46" text-anchor="end">p95 ${fmtK(p95)}</text><text x="${X(0)}" y="7" text-anchor="middle">0</text></svg>`;
 }
+function heatCard(z) {
+  const h = window.Modes ? Modes.heatOf(z.id) : null; if (!h) return '';
+  const m = Modes.lay.heatData.meta, [l10, l50, l90] = m.lst_p10_p50_p90, pos = Math.max(0, Math.min(100, ((h.lst - m.lo_c) / (m.hi_c - m.lo_c)) * 100)), med = ((l50 - m.lo_c) / (m.hi_c - m.lo_c)) * 100;
+  const grad = 'linear-gradient(90deg,' + m.stops.map((c) => `rgb(${c.join(',')})`).join(',') + ')';
+  return `<div class="sec"><h3>Heat on the walk alternative <small>summer, surface temperature</small></h3>
+    <div class="stats heat3"><div class="stat"><span>Surface on the walk</span><b>${h.lst.toFixed(1)} °C</b><small>all hubs ${l10}–${l90}</small></div>
+      <div class="stat"><span>In direct sun</span><b>${h.sun.toFixed(0)} min</b><small>of a ${h.walk.toFixed(0)} min walk, 15:00</small></div>
+      <div class="stat"><span>Shaded share</span><b>${(h.shade * 100).toFixed(0)}%</b><small>buildings + trees</small></div></div>
+    <div class="hbar" role="img" aria-label="Mean surface temperature on this hub's egress walks: ${h.lst.toFixed(1)} degrees, network median ${l50}" style="background:${grad}"><i class="med" style="left:${med}%"></i><i class="me" style="left:${pos}%"></i></div>
+    <div class="lg-scale"><span>${m.lo_c} °C</span><span>median hub ${l50}</span><span>${m.hi_c} °C</span></div>
+    <p class="note">${h.q === 4 ? '<b>Hottest quarter of all candidate hubs.</b> ' : h.q === 1 ? 'Coolest quarter of all candidate hubs. ' : ''}Flow-weighted over this hub's 1.5–3 km destination cells. Landsat land-surface temperature (summer median 2021–25, about 10:30): roofs, asphalt and soil, not air or felt temperature; ±2 °C. Hubs differ by only ${(l90 - l10).toFixed(1)} °C (10th–90th percentile), so heat is not in the profit model; see Evidence.</p></div>`;
+}
 function renderDetail(reset) {
   const z = S.byId.get(S.sel); if (!z) return;
   const e = z._e, body = $('detailBody'), scroll = reset ? 0 : body.scrollTop;
@@ -596,6 +638,7 @@ function renderDetail(reset) {
     <div class="sec"><h3>Where riders go next <small>${(S.arcs[z.id] || []).length} destination cells</small></h3>
       <p class="note" style="margin:0">Arcs show the top onward cells, width by share of this interchange's in-band flow. Dashed rings mark 1.5 km and 3 km; the gold disc is the proposed ~60 m geofenced hub zone.</p></div>
     <div class="sec"><h3>Mode comparison <small>one X to Y pair</small></h3>${modeCard(z)}</div>
+    ${heatCard(z)}
     <div class="sec"><h3>Break-even <small>profit vs fare level</small></h3>${breakevenSvg(z)}
       <p class="note" id="beNote">Blue above zero, orange below. Other sliders held at current settings.</p></div>
     <div class="sec"><h3>Uncertainty <small>top-20 portfolio, kpis.mc</small></h3>${mcBar()}
@@ -616,6 +659,27 @@ function renderDetail(reset) {
 }
 
 // ---------- evidence ----------
+function v2Note() {
+  const v = S.v2; if (!v) return '';
+  return `<section><h3>Version 2: capture re-based on real behaviour</h3>
+    <div class="big-nums"><div class="bn"><b style="color:var(--gain)">${v.revealed.n_profitable} / ${v.n_candidates}</b><span>pay if the e-bike wins ${(v.w_prior * 100).toFixed(0)}% of today's paid-egress riders</span></div>
+    <div class="bn"><b style="color:var(--loss)">${v.wage.n_profitable} / ${v.n_candidates}</b><span>pay under wage-based willingness to pay</span></div>
+    <div class="bn"><b>${(v.w_star_best * 100).toFixed(1)}%</b><span>break-even share at the best hub (median ${(v.w_star_top20_median * 100).toFixed(1)}% over the top 20)</span></div></div>
+    <p>The sliders in this app use the simpler first model (a flat capture rate; ${S.kpis.hub.base_all_x.n_profitable} of ${v.n_candidates} at 5%). The written verdict in <code>docs/BUSINESS_MODEL.md</code> replaces that rate with behaviour observed in the TfC survey: ${(v.paid_egress_share * 100).toFixed(1)}% of microbus trips already end with a paid motorised leg. 20-hub portfolio profit: EGP ${v.revealed.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')} per month (p5 / p50 / p95), P(profit) ${(v.revealed.prob_profit * 100).toFixed(0)}%; under wage-based willingness to pay ${v.wage.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')}, P(profit) ${(v.wage.prob_profit * 100).toFixed(0)}%.</p></section>`;
+}
+function heatEvidence() {
+  const h = S.v2 && S.v2.heat; if (!h) return '';
+  const row = (lab, d) => `<tr><td>${lab}</td><td>${d.n_viable}</td><td>${(d.top20_overlap * 100).toFixed(0)}%</td><td>${d.spearman_profit_rank.toFixed(2)}</td></tr>`;
+  return `<section><h3>Heat: measured exposure, assumed response</h3>
+    <div class="big-nums"><div class="bn"><b>${h.lst_p10.toFixed(1)}–${h.lst_p90.toFixed(1)} °C</b><span>surface temperature on hub egress walks (10th–90th percentile of ${h.n_hubs} hubs, ±${h.unc.toFixed(0)} °C retrieval error)</span></div>
+    <div class="bn"><b>${h.sun_p50.toFixed(0)} of ${h.walk_p50.toFixed(0)} min</b><span>of the median walk is in direct sun at 15:00</span></div>
+    <div class="bn"><b>${h.viable_hot} / ${h.n_viable}</b><span>profitable hubs sit in the hottest quarter of walks (${h.viable_cool} in the coolest)</span></div></div>
+    <p><b>Measured:</b> Landsat land-surface temperature (summer median 2021–25, about 10:30 local) and modelled building and tree shade along each hub's 1.5–3 km walks. This is the temperature of roofs, asphalt and soil, not air temperature and not what a person feels. The street fabric is uniformly hot, so hubs barely differ; profitable hubs are in the dense core, which is slightly cooler and shadier (rank correlation of exposure with profit ${h.spearman.toFixed(2)}).</p>
+    <p><b>Sensitivity, not a finding.</b> No Cairo evidence links heat to mode choice or walking speed, so heat is not in the profit model. If we <em>assume</em> a response, the picture moves like this (base ${h.base.n_viable} profitable hubs):</p>
+    <table class="tbl"><tr><th>Assumed response</th><th>viable</th><th>top-20 overlap</th><th>rank corr.</th></tr>
+    ${row('Relative: demand shifts toward hotter walks, elasticity 1', h.b1)}${row('Summer daytime: sun-exposed hot minutes count +50%', h.b2)}${row('Same, blended over the year (weight 1/6)', h.b2y)}</table>
+    <p style="margin-top:8px">The shifts are smaller than the ranking uncertainty already reported (no hub is confidently in the top 20). Shade at the hub and on the first 300 m is the practical lever, not rerouting.</p></section>`;
+}
 function buildEvidence() {
   const k = S.kpis, c = k.calibration, ab = k.hub_premium.ablation, mc = k.mc;
   const bands = c.empirical_length_bands;
@@ -642,6 +706,7 @@ function buildEvidence() {
       <div class="bn"><b style="color:var(--gain)">${prem.n_profitable} / ${prem.n_candidates}</b><span>profitable at ×1.6 (~EGP 32)</span></div>
       <div class="bn"><b>${mc.spearman_with_profit.fare_mult.toFixed(2)}</b><span>Spearman: fare vs profit, the dominant driver</span></div></div>
       <p>Profitable at base: ${base.n_profitable} of ${base.n_candidates}; at ×1.6: ${prem.n_profitable}. The story is <b>where, and at what price or partnership</b> a feeder zone works. At ×1.6, ${prem.n_profitable} interchanges clear break-even with ${nf0.format(prem.vehicles_profitable)} vehicles and EGP ${(prem.capex_profitable / 1e6).toFixed(1)}M capex. The map shows the top ${S.zones.length} by modelled demand.</p></section>
+    ${v2Note()}${heatEvidence()}
     <section><h3>Demand model: calibrated on real trips</h3>
       <div class="big-nums"><div class="bn"><b>${nf0.format(c.n_trips)}</b><span>Transport for Cairo OD survey trips</span></div>
       <div class="bn"><b>${c.mix.beta.toFixed(3)}</b><span>per km decay β (bootstrap ${c.bootstrap_beta_p5_p50_p95[0].toFixed(3)}–${c.bootstrap_beta_p5_p50_p95[2].toFixed(3)})</span></div>

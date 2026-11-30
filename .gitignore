@@ -11,3 +11,6 @@ node_modules/
 rl_rebalance/_scratch/
 rl_rebalance/realdata/*.pt
 rl_rebalance/realdata/*.log
+
+# shared 3D building tiles (150 MB): symlink, see README
+web/tiles3d

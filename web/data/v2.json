@@ -1,0 +1,59 @@
+{
+ "n_candidates": 994,
+ "w_prior": 0.08,
+ "paid_egress_share": 0.06020220588235294,
+ "revealed": {
+  "n_profitable": 59,
+  "portfolio_p5_p50_p95": [
+   -477780,
+   202829,
+   1035863
+  ],
+  "prob_profit": 0.748
+ },
+ "wage": {
+  "n_profitable": 1,
+  "portfolio_p5_p50_p95": [
+   -193420,
+   -95720,
+   -10038
+  ],
+  "prob_profit": 0.029
+ },
+ "w_star_best": 0.015763780939392742,
+ "w_star_top20_median": 0.03076774764759466,
+ "heat": {
+  "n_hubs": 994,
+  "lst_p10": 42.962114374994634,
+  "lst_p50": 44.664010017089,
+  "lst_p90": 46.25758898288196,
+  "unc": 2.03372797604219,
+  "walk_p50": 29.70188231691317,
+  "sun_p50": 22.50150611975681,
+  "shade_p50": 0.24297862022809047,
+  "n_viable": 59,
+  "viable_hot": 6,
+  "viable_cool": 26,
+  "spearman": -0.17716502906980205,
+  "base": {
+   "n_viable": 59,
+   "top20_overlap": 1.0,
+   "spearman_profit_rank": 0.9999999999999998
+  },
+  "b1": {
+   "n_viable": 58,
+   "top20_overlap": 0.8,
+   "spearman_profit_rank": 0.8730013504946849
+  },
+  "b2": {
+   "n_viable": 65,
+   "top20_overlap": 0.8,
+   "spearman_profit_rank": 0.8608739687055822
+  },
+  "b2y": {
+   "n_viable": 63,
+   "top20_overlap": 0.8,
+   "spearman_profit_rank": 0.9808297629222172
+  }
+ }
+}

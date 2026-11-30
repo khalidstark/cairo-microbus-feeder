@@ -86,9 +86,36 @@ body.mode-rebal.has-detail #actions { right: 20px; }
 .modepanel input[type=range] { height: 30px; }
 .modepanel .hint { margin-top: 0; }
 
-#layerBox { position: fixed; z-index: 5; top: 76px; right: 20px; display: flex; flex-direction: column; gap: 4px; padding: 6px; border-radius: 14px; }
-#layerBox button { min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; background: none; font-size: 12px; font-weight: 600; text-align: left; color: var(--muted); }
-#layerBox button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--accent); }
-#layerBox button:disabled { opacity: .45; cursor: not-allowed; }
+/* Layer and view box: population, surface heat (with legend), 3D, orbit */
+#layerBox { position: fixed; z-index: 5; top: 76px; right: 20px; width: 172px; padding: 6px; border-radius: 14px; transition: right .35s, width .25s; }
+#layerBox .ly-btns { display: flex; flex-direction: column; gap: 4px; }
+#layerBox button { min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid transparent; background: none; font-size: 12.5px; font-weight: 600; text-align: left; color: var(--text); opacity: .82; }
+#layerBox button:hover { background: var(--chip); opacity: 1; }
+#layerBox button .s { display: none; }
+#layerBox button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); border-color: var(--accent); color: var(--accent); opacity: 1; }
+#layerBox button:disabled { opacity: .4; cursor: not-allowed; }
+body.heat-on #layerBox { width: 236px; }
+#heatLg { padding: 8px 8px 4px; border-top: 1px solid var(--line); margin-top: 6px; }
+#heatLg .hl-ramp, .hbar { height: 8px; border-radius: 4px; margin: 2px 0 4px; }
+#heatLg p { margin: 7px 0 0; font-size: 11px; line-height: 1.38; color: var(--muted); }
+#heatLg p b { color: var(--text); }
+#heatLg .hl-note:empty { display: none; }
+#heatLg .hl-note { color: var(--text); }
+.hl-ring { display: inline-block; width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid rgb(232, 84, 58); margin-right: 6px; vertical-align: -1px; }
 body.has-detail #layerBox { right: 420px; }
-@media (max-width: 820px) { #layerBox { top: 190px; right: 10px; } body.has-detail #layerBox, body.ctl-open #layerBox { display: none; } body.mode-rebal #layerBox { top: 190px; } }
+.hbar { position: relative; height: 10px; border-radius: 5px; margin: 12px 0 4px; }
+.hbar i { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; border-radius: 1px; }
+.hbar .med { background: var(--muted); top: -2px; bottom: -2px; }
+.hbar .me { width: 4px; margin-left: -2px; background: var(--text); box-shadow: 0 0 0 1.5px var(--panel-solid); }
+.stats.heat3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 820px) {
+  #layerBox { top: 190px; right: 10px; width: auto; padding: 4px; border-radius: 12px; }
+  #layerBox button { min-height: 40px; min-width: 52px; padding: 0 8px; text-align: center; font-size: 11.5px; }
+  #layerBox button .l { display: none; } #layerBox button .s { display: inline; }
+  body.heat-on #layerBox { width: 196px; }
+  body.heat-on #layerBox .ly-btns { flex-direction: row; }
+  body.heat-on #layerBox button { flex: 1; min-width: 0; }
+  #heatLg p { font-size: 10.5px; margin-top: 5px; }
+  body.has-detail #layerBox, body.ctl-open #layerBox { display: none; }
+}
+#tip span { display: block; } #tip span + span { margin-top: 3px; }
