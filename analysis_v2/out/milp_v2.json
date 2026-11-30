@@ -1,0 +1,72 @@
+[
+ {
+  "budget": 2000000.0,
+  "milp_profit": 68609.49140177491,
+  "milp_hubs": 6,
+  "gap": 0.0,
+  "time_s": 0.2500789165496826,
+  "greedy_demand": 64519.431673387044,
+  "greedy_throughput": 49652.19714708474,
+  "random": -122994.08799399117,
+  "robust_milp_hubs": 3,
+  "robust_nominal_profit": 44868.7997141237,
+  "robust_lower_bound_profit": 5507.110080686907,
+  "overlap_nominal_robust": 0.5
+ },
+ {
+  "budget": 5000000.0,
+  "milp_profit": 152537.09986397572,
+  "milp_hubs": 21,
+  "gap": 0.0,
+  "time_s": 0.20056986808776855,
+  "greedy_demand": 144599.84416118969,
+  "greedy_throughput": 110022.27065181025,
+  "random": -298028.22028563375,
+  "robust_milp_hubs": 3,
+  "robust_nominal_profit": 44868.7997141237,
+  "robust_lower_bound_profit": 5507.110080686907,
+  "overlap_nominal_robust": 0.14285714285714285
+ },
+ {
+  "budget": 10000000.0,
+  "milp_profit": 239519.64071318883,
+  "milp_hubs": 50,
+  "gap": 0.0,
+  "time_s": 0.010185003280639648,
+  "greedy_demand": 236552.44582375468,
+  "greedy_throughput": 125425.26345344176,
+  "random": -596645.2022178204,
+  "robust_milp_hubs": 3,
+  "robust_nominal_profit": 44868.7997141237,
+  "robust_lower_bound_profit": 5507.110080686907,
+  "overlap_nominal_robust": 0.06
+ },
+ {
+  "budget": 20000000.0,
+  "milp_profit": 243352.450298324,
+  "milp_hubs": 59,
+  "gap": 0.0,
+  "time_s": 0.00890493392944336,
+  "greedy_demand": 21243.69627221145,
+  "greedy_throughput": -110542.41281364764,
+  "random": -1166038.4881437786,
+  "robust_milp_hubs": 3,
+  "robust_nominal_profit": 44868.7997141237,
+  "robust_lower_bound_profit": 5507.110080686907,
+  "overlap_nominal_robust": 0.05084745762711865
+ },
+ {
+  "budget": 40000000.0,
+  "milp_profit": 243352.450298324,
+  "milp_hubs": 59,
+  "gap": 0.0,
+  "time_s": 0.006328105926513672,
+  "greedy_demand": -977004.355362096,
+  "greedy_throughput": -1140559.8746243455,
+  "random": -2337583.914757879,
+  "robust_milp_hubs": 3,
+  "robust_nominal_profit": 44868.7997141237,
+  "robust_lower_bound_profit": 5507.110080686907,
+  "overlap_nominal_robust": 0.05084745762711865
+ }
+]

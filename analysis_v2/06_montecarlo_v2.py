@@ -17,11 +17,14 @@ PT = pd.read_parquet(PROC/"pairs_beta_grid.parquet"); Zb = pd.read_csv(OUT/"hub_
 fc = [f"f{k}" for k in range(len(MULT))]
 B = PT.groupby("x")[fc].sum(); KM = PT.assign(w=PT.f2).groupby("x").apply(lambda s: np.average(s.dn, weights=s.w + 1e-9) / 1000)
 xs = Zb.x.values; Fm = B.reindex(xs)[fc].values; km = KM.reindex(xs).values
+SRC = sys.argv[2] if len(sys.argv) > 2 else "base"
+if SRC == "units":                         # demand re-run with shared functional population units + hourly attraction (09_units_demand.py)
+    BU = pd.read_parquet("analysis_v2/out/band_units.parquet").set_index("x"); Fm = BU.reindex(xs)[fc].values; km = np.where(np.isnan(BU.reindex(xs).km.values), km, BU.reindex(xs).km.values)
 al = cl.alight_day.values[xs]; bd = cl.board_day.values[xs]; ret = np.clip(bd / al, .5, 1.5)
 sbar = np.nansum(Fm[:, 2]) / al.sum()
 def tri(a, m, b): return rng.triangular(a, m, b, N)
 qe_m, qa_m = rev["paid_egress"]["share"], rev["paid_access"]["share"]
-SCEN = sys.argv[1] if len(sys.argv) > 1 else "revealed"
+SCEN = sys.argv[1] if len(sys.argv) > 1 else "revealed"; TAGF = SCEN + ("" if SRC == "base" else "_" + SRC)
 wage_share = pf["lambda_H200"]["wtp_share_vot50"]            # lower bound capture per transit trip at base fare (wage-VOT 50%)
 D = dict(beta_mult=np.exp(rng.uniform(np.log(0.7), np.log(3.0), N)), load_factor=rng.uniform(0.5, 0.9, N), turnover=rng.uniform(1.5, 2.5, N),
          q_e=np.clip(rng.normal(qe_m, 2 * (rev["paid_egress"]["ci95"][1] - rev["paid_egress"]["ci95"][0]) / 3.92, N), .03, None),
@@ -66,7 +69,7 @@ for n in range(N):
     veh = sum(a_["vehicles"] for a_ in z); rr = rides[top20].sum()
     rows.append(dict(profit_month=float(pr.sum()), vehicles=veh, rides_day=float(rr), rides_veh_day=float(rr / veh), capex=sum(a_["capex"] for a_ in z), zones_profitable=int((pr > 0).sum()),
                      n_profitable_all=int((zprof[n] > 0).sum()), **{("d_" + k): v[n] for k, v in D.items()}))
-R = pd.DataFrame(rows); R.to_csv(f"analysis_v2/out/mc_v2_{SCEN}_draws.csv", index=False)
+R = pd.DataFrame(rows); R.to_csv(f"analysis_v2/out/mc_v2_{TAGF}_draws.csv", index=False)
 q = lambda s: [float(s.quantile(v)) for v in (.05, .5, .95)]
 S = dict(scenario=SCEN, N=N, portfolio="top-20 hubs by base demand", profit_month_p5_p50_p95=q(R.profit_month), rides_day_p5_p50_p95=q(R.rides_day), vehicles_p5_p50_p95=q(R.vehicles), rides_veh_day_p5_p50_p95=q(R.rides_veh_day),
          capex_p5_p50_p95=q(R.capex), prob_portfolio_profit_positive=float((R.profit_month > 0).mean()), n_viable_hubs_all_p5_p50_p95=q(R.n_profitable_all),
@@ -76,4 +79,4 @@ S["spearman_with_profit"] = {k: float(spearmanr(R["d_" + k], R.profit_month)[0])
 Zb2["prob_profit"] = (zprof > 0).mean(0); zp = np.where(zprof < -1e8, 0, zprof); Zb2["profit_p5"] = np.percentile(zp, 5, axis=0); Zb2["profit_p50"] = np.percentile(zp, 50, axis=0); Zb2["profit_p95"] = np.percentile(zp, 95, axis=0)
 S["hubs_prob_gt_50"] = int((Zb2.prob_profit > .5).sum()); S["hubs_prob_gt_80"] = int((Zb2.prob_profit > .8).sum())
 if SCEN == "revealed": S["w_star_quantiles_top20"] = {str(k): float(v) for k, v in Zb2[top20].w_star.quantile([.1, .5, .9]).items()}; S["w_star_best_hub"] = float(Zb2.w_star.min()); S["share_hubs_wstar_below_0p08"] = float((Zb2.w_star < 0.08).mean())
-Zb2.to_csv(f"analysis_v2/out/hub_zones_v2_{SCEN}.csv", index=False); json.dump(S, open(f"analysis_v2/out/mc_v2_{SCEN}.json", "w"), indent=1); print(json.dumps(S, indent=1))
+Zb2.to_csv(f"analysis_v2/out/hub_zones_v2_{TAGF}.csv", index=False); json.dump(S, open(f"analysis_v2/out/mc_v2_{TAGF}.json", "w"), indent=1); print(json.dumps(S, indent=1))
