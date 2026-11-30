@@ -7,7 +7,8 @@ from scipy.optimize import milp, LinearConstraint, Bounds
 from scipy.sparse import coo_matrix, csr_matrix, hstack, vstack
 CIRC = 1.32
 EC = dict(capex=26900, theft=0.10, ops=800, ins=60, overhead=400, reb=2, fee=0.03, zoneOpex=1500, hubCapex=15000, hubLife=36)
-DEF = dict(fare=1, capture=0.05, elast=1.2, umax=8, life=24, R=400, spacing=0, cap=60, budget=0, mode="profit")
+W0 = 0.08   # share of paid last-leg riders won at which candidates.json r8 is computed (ASSUMED prior)
+DEF = dict(fare=1, capture=W0, elast=1.2, umax=8, life=24, R=400, spacing=0, cap=60, budget=0, mode="profit")
 def contrib(km, fare):
     rm = km / 15 * 60 + 1
     return (8 + 1.5 * rm) * 0.85 * fare * (1 - EC["fee"]) - 15 * (km / 30) - 0.1 - EC["reb"]
@@ -15,8 +16,8 @@ def Fveh(life): return EC["capex"] / life + EC["capex"] * EC["theft"] / 12 + EC[
 class Inst:
     def __init__(self, path):
         r = json.load(open(path)); self.n = len(r)
-        self.x = np.array([a["x"] for a in r]); self.y = np.array([a["y"] for a in r]); self.band = np.array([a["band"] for a in r])
-        self.km = np.array([a["km"] for a in r]); self.ret = np.array([a["ret"] for a in r]); self.raw = r
+        self.x = np.array([a["x"] for a in r]); self.y = np.array([a["y"] for a in r]); self.q = np.array([a["r8"] for a in r]) / W0
+        self.km = np.array([a["km"] for a in r]); self.raw = r
         from scipy.spatial import cKDTree
         self.tree = cKDTree(np.c_[self.x, self.y]); self._nb = {}
     def pairs(self, r):
@@ -26,7 +27,7 @@ class Inst:
         return self._nb[k]
 def prep(I, **kw):
     p = dict(DEF, **kw); F = Fveh(p["life"])
-    w = I.band * (1 + I.ret) * p["capture"] * p["fare"] ** (-p["elast"])
+    w = I.q * p["capture"] * p["fare"] ** (-p["elast"])
     wm = w if p["mode"] == "rides" else w * (30 * contrib(I.km, p["fare"]) - F / p["umax"])
     pos = wm > 0; w = np.where(pos, w, 0.0); wm = np.where(pos, wm, 0.0)
     fix = 0.0 if p["mode"] == "rides" else EC["zoneOpex"] + EC["hubCapex"] / EC["hubLife"]

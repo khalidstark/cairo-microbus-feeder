@@ -20,9 +20,10 @@ function contrib(km, fare) {                       // EGP per ride, same as scri
   const rideMin = (km / 15) * 60 + 1;
   return (8 + 1.5 * rideMin) * 0.85 * fare * (1 - EC.fee) - 15 * (km / 30) - 0.1 - EC.reb;
 }
-const DEFAULTS = { fare: 1, capture: 0.05, elast: 1.2, umax: 8, life: 24, R: 400, spacing: 0, cap: 60, budget: 0, mode: 'profit' };
+const W0 = 0.08;                                    // share of paid last-leg riders won at which candidates.json r8 is computed (ASSUMED prior)
+const DEFAULTS = { fare: 1, capture: W0, elast: 1.2, umax: 8, life: 24, R: 400, spacing: 0, cap: 60, budget: 0, mode: 'profit' };
 
-/* ---- instance: inst = {n, x, y, band, km, ret} (Float64Array/Array) ; groups via k-means ---- */
+/* ---- instance: inst = {n, x, y, q, km}; q = rides/day per unit of share won (r8 / 0.08, revealed-behaviour demand model) (Float64Array/Array) ; groups via k-means ---- */
 function kmeansGroups(x, y, k, seed) {
   const n = x.length; let s = seed >>> 0 || 42;
   const rnd = () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
@@ -42,9 +43,9 @@ function kmeansGroups(x, y, k, seed) {
   return g;
 }
 function makeInstance(raw, nGroups) {
-  const n = raw.length, x = new Float64Array(n), y = new Float64Array(n), band = new Float64Array(n), km = new Float64Array(n), ret = new Float64Array(n);
-  raw.forEach((r, i) => { x[i] = r.x; y[i] = r.y; band[i] = r.band; km[i] = r.km; ret[i] = r.ret; });
-  return { n, x, y, band, km, ret, group: kmeansGroups(x, y, nGroups || Math.max(1, Math.round(n / 62)), 42), nGroups: nGroups || Math.max(1, Math.round(n / 62)), _nb: new Map() };
+  const n = raw.length, x = new Float64Array(n), y = new Float64Array(n), q = new Float64Array(n), km = new Float64Array(n);
+  raw.forEach((r, i) => { x[i] = r.x; y[i] = r.y; q[i] = r.r8 / W0; km[i] = r.km; });
+  return { n, x, y, q, km, group: kmeansGroups(x, y, nGroups || Math.max(1, Math.round(n / 62)), 42), nGroups: nGroups || Math.max(1, Math.round(n / 62)), _nb: new Map() };
 }
 /* neighbour lists within walk distance r (m); cached per r. Uses a grid so it also scales to ~60k candidates. */
 function neighbours(inst, r) {
@@ -69,7 +70,7 @@ function prepare(inst, pin) {
   const wm = new Float64Array(n), w = new Float64Array(n), F = fixedPerVehicle(p.life);
   const demandMult = p.capture * Math.pow(p.fare, -p.elast);
   for (let d = 0; d < n; d++) {
-    w[d] = inst.band[d] * (1 + inst.ret[d]) * demandMult;
+    w[d] = inst.q[d] * demandMult;
     wm[d] = p.mode === 'rides' ? w[d] : w[d] * (30 * contrib(inst.km[d], p.fare) - F / p.umax);
     if (wm[d] <= 0) { wm[d] = 0; w[d] = 0; }          // riders that cost more than they pay are simply not served (matches the MILP)
   }

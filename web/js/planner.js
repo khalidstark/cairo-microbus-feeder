@@ -4,10 +4,11 @@
 'use strict';
 const $ = (id) => document.getElementById(id);
 const Cx = () => window.CFZ, CL = () => window.Clipper;
-const DEF = { fare: 1, capture: 0.05, cap: 40, spacing: 0, budget: 0, R: 400, umax: 8, life: 24, elast: 1.2, mode: 'profit' };
+const W0 = 0.08;   // assumed share of paid last-leg riders won; candidates.json r8 is rides/day at this share
+const DEF = { fare: 1, capture: W0, cap: 40, spacing: 0, budget: 0, R: 400, umax: 8, life: 24, elast: 1.2, mode: 'profit' };
 const SL = [
   { k: 'fare', t: 'Fare level', min: 0.8, max: 2, step: 0.05, f: (v) => '×' + v.toFixed(2) },
-  { k: 'capture', t: 'Capture rate', min: 1, max: 12, step: 1, sc: 100, f: (v) => (v * 100).toFixed(0) + '%' },
+  { k: 'capture', t: 'Riders won from tuktuk and taxi', min: 2, max: 30, step: 1, sc: 100, f: (v) => (v * 100).toFixed(0) + '%', hint: 'Share of today\'s paid last-leg riders who switch to the feeder. Assumed: 8% by default; it cannot be measured from data.' },
   { k: 'cap', t: 'Hub cap', min: 5, max: 80, step: 5, f: (v) => v + ' hubs' },
   { k: 'spacing', t: 'Minimum spacing', min: 0, max: 1500, step: 100, f: (v) => (v ? v + ' m' : 'off'), hint: 'Network distance between any two hubs.' },
   { k: 'budget', t: 'Capex budget', min: 0, max: 20, step: 1, sc: 1e-6, f: (v) => (v ? 'EGP ' + (v / 1e6).toFixed(0) + ' M' : 'unlimited') },
@@ -150,7 +151,7 @@ function layers(th, now) {
   if (st.p.R > 0) L.push(new D.ScatterplotLayer({ id: 'p-cover', data: covered, getPosition: (d) => [d.lon, d.lat], getRadius: rm, radiusUnits: 'meters', getFillColor: rgba(gain, dk ? 30 : 36), stroked: true, getLineColor: rgba(gain, 90), lineWidthUnits: 'pixels', getLineWidth: 1, updateTriggers: { getRadius: st.p.R } }));
   L.push(new D.ScatterplotLayer({ id: 'p-cand', data: cand, pickable: true, getPosition: (d) => [d.lon, d.lat], radiusUnits: 'pixels', getRadius: (d, { index }) => (st.excl.has(index) ? 4 : 2.6),
     getFillColor: (d, { index }) => (st.excl.has(index) ? rgba(loss, 240) : rgba(dk ? [160, 172, 190] : [90, 105, 125], 150)), updateTriggers: { getFillColor: key, getRadius: key } }));
-  const rideOf = (i) => cand[i].band * (1 + cand[i].ret) * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
+  const rideOf = (i) => cand[i].r8 / W0 * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
   const V3 = window.View3D, d3 = !!(V3 && V3.on), colH = (i) => (6 + 0.8 * rideOf(i)) * (V3 ? V3.hs() : 1);
   if (d3) {
     L.push(new D.ColumnLayer({ id: 'p-sel3d', data: st.res.sel, pickable: true, diskResolution: 18, radius: V3.radius(6), extruded: true, getPosition: (i) => [cand[i].lon, cand[i].lat], getElevation: colH,
@@ -187,7 +188,7 @@ function heatLine(id) {
 function hover(info) {
   const tip = $('tip'), canvas = Cx().map.getCanvas();
   if (!info || info.index == null || info.index < 0 || !info.layer || (info.layer.id !== 'p-cand' && info.layer.id !== 'p-sel' && info.layer.id !== 'p-sel3d')) { tip.hidden = true; canvas.style.cursor = st.tool === 'area' ? 'crosshair' : ''; return; }
-  const i = info.layer.id !== 'p-cand' ? info.object : info.index, c = st.cand[i], w = c.band * (1 + c.ret) * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
+  const i = info.layer.id !== 'p-cand' ? info.object : info.index, c = st.cand[i], w = c.r8 / W0 * st.p.capture * Math.pow(st.p.fare, -st.p.elast);
   const status = st.lock.has(i) ? 'pinned' : st.excl.has(i) ? 'excluded' : st.res.sel.includes(i) ? 'in the plan' : 'not selected';
   tip.innerHTML = `<b>${Cx().esc(c.name)}</b><span>${status} · ${w.toFixed(0)} rides/day alone · click to ${st.excl.has(i) ? 'pin' : st.lock.has(i) ? 'reset' : 'exclude'}</span>` + heatLine(c.id); tip.hidden = false;
   canvas.style.cursor = st.tool === 'area' ? 'crosshair' : 'pointer';

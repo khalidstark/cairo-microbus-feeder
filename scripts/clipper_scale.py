@@ -1,7 +1,7 @@
 """Scaling experiment: tile the real 994-candidate instance onto a grid of disjoint copies (60 km apart) up to ~60k candidates (the CLIPPER paper's scale)."""
 import json, subprocess, sys, numpy as np, clipper_milp as M
 from common import *
-raw = json.load(open(WEB/"candidates.json")); res = []; tmp = "/private/tmp/claude-501/-Users-khalid-Downloads/0f972ab7-65c2-4d40-98cc-eef08f56f6ef/scratchpad/tile.json"
+raw = json.load(open(WEB/"candidates.json")); res = []; tmp = __import__("os").path.join(__import__("tempfile").mkdtemp(), "tile.json")
 for copies in [1, 4, 16, 60]:
     side = int(np.ceil(np.sqrt(copies))); T = []
     for c in range(copies):
