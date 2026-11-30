@@ -19,7 +19,7 @@ TfC GTFS (602 routes, 1,177 interchanges); **22,220 TfC OD survey trips** with m
 - The tuktuk is the real competitor: EGP 1.0 per minute saved against 2.1 for the e-bike.
 - Hubs are not rank-separable (no hub confidently top-20; 3 robust at 90%, 12 at 80%), so we recommend a shortlist and a pilot, not a ranking.
 - Heat does not change the verdict. The walk the e-bike replaces is hot at every hub (median 30 min, 22 in direct sun; summer surface temperature 43-46 C, Landsat at about 10:30, not felt temperature), so heat cannot separate good hubs from bad ones; with an assumed heat response the viable set moves from 59 to 53-72 hubs (labelled sensitivity, no Cairo evidence).
-- Operations (simulated demand, `docs/REBALANCING.md`): on the 51-hub base design, hourly rebalancing lifts service from 84% to 95-98% and halves the cost of lost trips; an OR rolling-horizon LP is cheapest, a HAGAS-style multi-agent RL did not beat it. 1-2 vans are enough.
+- Operations (simulated demand, `docs/REBALANCING.md`): on the 51-hub base design, hourly rebalancing lifts service from 84% to 95-98% and roughly halves the daily cost (lost trips plus vans); an OR rolling-horizon LP is cheapest, a HAGAS-style multi-agent RL did not beat it. 1-2 vans are enough.
 - Planning tool (`docs/CLIPPER.md`): the hub set re-solves in the browser in about 1 ms and is checked against the exact MILP (mean gap 0.06-0.30%).
 - Verdict: **not a citywide business; viable at a handful of interchanges only if the e-bike wins at least about 3% of paid-egress riders, which no data can tell us yet.**
 

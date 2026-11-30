@@ -74,7 +74,7 @@ function layerBox() {
     M.lay.heatData = d; const m = d.meta;
     document.getElementById('hlRamp').style.background = 'linear-gradient(90deg,' + m.stops.map((c) => `rgb(${c.join(',')})`).join(',') + ')';
     document.getElementById('hlLo').textContent = m.lo_c + ' °C'; document.getElementById('hlMid').textContent = (m.lo_c + m.hi_c) / 2 + ' °C'; document.getElementById('hlHi').textContent = m.hi_c + ' °C +';
-    if (M.lay.heat) C().redraw(); if (M.onHeatData) M.onHeatData();
+    C().recompute();
   }).catch(() => { const h = document.getElementById('lyHeat'); h.disabled = true; h.title = 'Heat layer data missing (run analysis_v2/10_heat_egress.py)'; });
 }
 M.setHeat = (on) => {

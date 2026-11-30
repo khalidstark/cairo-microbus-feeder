@@ -125,7 +125,9 @@ async function enter() {
 }
 function fitInfo() {
   if (!st.loaded) return null;
-  const C = Cx(), b = new maplibregl.LngLatBounds(); st.data.hubs.forEach((h) => b.extend([h.lon, h.lat]));
+  const C = Cx(), b = new maplibregl.LngLatBounds(), d3 = window.View3D && window.View3D.on, e = d3 ? 0.08 : 0;   // in 3D frame the core, not the two outlying hubs
+  const q = (v, p) => v.slice().sort((x, y) => x - y)[Math.round(p * (v.length - 1))], lo = st.data.hubs.map((h) => h.lon), la = st.data.hubs.map((h) => h.lat);
+  b.extend([q(lo, e), q(la, e)]); b.extend([q(lo, 1 - e), q(la, 1 - e)]);
   return { bounds: b, padding: C.isMobile() ? { top: 190, bottom: 200, left: 30, right: 30 } : { top: 110, bottom: 220, left: 400, right: 80 }, maxZoom: 12.6 };
 }
 function exit() { play(false); $('tip').hidden = true; }
