@@ -13,7 +13,7 @@ POL = ["none", "threshold", "mincostflow", "or_mpc", "rl_hagas"]
 LAB = {"none": "No rebalancing", "threshold": "Threshold (tuned)", "mincostflow": "Min-cost flow", "or_mpc": "OR rolling LP", "rl_hagas": "RL (HAGAS-style)"}
 COL = {"none": "#9a9a9a", "threshold": "#d9a441", "mincostflow": "#5b8fb9", "or_mpc": "#2a6f4e", "rl_hagas": "#b5483a"}
 SCN = ["base", "surge", "outage"]
-CAP = "SIMULATED demand (calibrated gravity model; no Cairo trip records)."
+CAP = "SIMULATED demand (59 hubs, revealed-behaviour model with an assumed share won and an assumed commuter peak; no Cairo trip records)."
 BARS = " Error bars: bootstrap 95% CI over {n} held-out days."
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "axes.grid": True, "grid.alpha": 0.25, "figure.dpi": 130})
 n = res["meta"]["eval_seeds"][2]

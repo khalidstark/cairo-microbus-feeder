@@ -7,8 +7,8 @@
    "hi": 0
   },
   "n_configs": 156,
-  "profit_best": 40861.56304017363,
-  "profit_worst": 34910.826598126456,
+  "profit_best": 49803.41618474142,
+  "profit_worst": 42590.685791508055,
   "refined": {
    "best": {
     "a": 0.8,
@@ -16,7 +16,7 @@
     "b": 0.5,
     "hi": 0
    },
-   "profit_best": 40861.56304017363,
+   "profit_best": 49803.41618474142,
    "n_configs": 48
   }
  },
@@ -26,25 +26,25 @@
    "min_res": 2
   },
   "n_configs": 9,
-  "profit_best": 41129.638627051485,
-  "profit_worst": 41006.79413062212
+  "profit_best": 50255.64023547731,
+  "profit_worst": 50092.40861039171
  },
  "or_mpc": {
   "best": {
-   "H": 3,
+   "H": 5,
    "alpha": 0.0,
-   "term": 0.1
+   "term": 0.75
   },
   "n_configs": 30,
-  "profit_best": 41719.19032900872,
-  "profit_worst": 40836.500636767516,
+  "profit_best": 51167.18003337808,
+  "profit_worst": 49717.33689700128,
   "refined": {
    "best": {
     "H": 3,
     "alpha": 0.0,
-    "term": 0.1
+    "term": 0.25
    },
-   "profit_best": 41719.19032900872,
+   "profit_best": 51147.46390104586,
    "n_configs": 18
   }
  },
@@ -68,6 +68,6 @@
    15
   ],
   "objective": "mean profit_egp on training seeds, base scenario",
-  "seconds": 522.4764568805695
+  "seconds": 138.63556790351868
  }
 }

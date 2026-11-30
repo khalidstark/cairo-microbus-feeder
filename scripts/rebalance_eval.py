@@ -13,9 +13,11 @@ MODEL = sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "rl_rebalance/models/rl
 NS = int(sys.argv[2]) if len(sys.argv) > 2 else 30
 EVAL = list(range(1000, 1000 + NS))
 KPIS = ["service_rate", "lost_trips", "reloc_km", "cost_egp", "co2_kg", "profit_egp", "van_hours", "moved", "swaps"]
-DISCLAIMER = ("All Cairo demand in this simulator is SIMULATED from the project's calibrated gravity model (per-hub daily rides from "
-              "outputs/hub_zones.csv, destination flows from pairs_beta_grid.parquet, hourly microbus-alighting profile whose OD part "
-              "was calibrated to real TfC survey trips) plus an ASSUMED commuter peak shape. There are no Cairo micromobility trip records; "
+DISCLAIMER = ("All Cairo demand in this simulator is SIMULATED. Per-hub daily rides come from the revealed-behaviour demand model "
+              "(the paid last-leg share observed in the TfC survey times an ASSUMED 8% share won by the feeder; "
+              "analysis_v2/out/hub_zones_v2_revealed.csv, 59 hubs), destinations from the gravity model calibrated to TfC survey trips, "
+              "and the hourly pattern is an ASSUMED commuter peak shape (the survey's interview times follow interviewer shifts and "
+              "cannot give an hourly demand profile). There are no Cairo micromobility trip records; "
               "results show relative policy performance inside the model, not forecasts of real service levels.")
 
 def make_policies(inst):

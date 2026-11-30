@@ -4,8 +4,10 @@ build() needs the project .venv (geopandas/pyarrow) and writes rl_rebalance/data
 load() needs only numpy and returns a generic sim.Instance.
 
 Demand construction (all of it simulated from the calibrated gravity model):
-- hubs: the 51 hubs selected by the recommended design B (outputs/hub_zones.csv, selected == True).
-- rides/day per hub: outputs/hub_zones.csv rides_day (= band flow x capture x (1 + return ratio)).
+- hubs: the hubs that are profitable at base in the revealed-behaviour (v2) demand model, the same model as the web app's
+  Explore and Plan tabs (analysis_v2/out/hub_zones_v2_revealed.csv, profit_month > 0; 59 hubs, 381 vehicles).
+- rides/day per hub: that file's rides_day (alighters x revealed paid last-leg share x ASSUMED share won w = 8% x gravity band factor).
+  The fare per ride depends only on ride length and is taken from outputs/hub_zones.csv (same hub, same ride_km).
 - outbound destination split: pairs_beta_grid.parquet f2 (base beta) -> each destination cell mapped to the NEAREST SELECTED
   HUB ('region'); dockless trips end in that hub's service catchment and the vehicle is part of that region's inventory.
 - return trips (region j -> hub x), volume = outbound * ret_x, ret = board_day/alight_day clipped 0.5-1.5 (design B).
@@ -30,7 +32,9 @@ def _shape(h, kind, tidal):
 def build(tidal=3.5, fname="cairo_instance.npz"):
     import pandas as pd
     from pyproj import Transformer
-    hz = pd.read_csv(ROOT / "outputs/hub_zones.csv")
+    hz = pd.read_csv(ROOT / "analysis_v2/out/hub_zones_v2_revealed.csv")     # v2 revealed-behaviour demand model (w = 8%)
+    hz["selected"] = hz.profit_month > 0
+    hz = hz.merge(pd.read_csv(ROOT / "outputs/hub_zones.csv")[["x", "fare"]], on="x", how="left")
     cl = pd.read_parquet(ROOT / "data/processed/clusters.parquet")
     pt = pd.read_parquet(ROOT / "data/processed/pairs_beta_grid.parquet")
     sel = hz[hz.selected].reset_index(drop=True)
@@ -82,7 +86,7 @@ def build(tidal=3.5, fname="cairo_instance.npz"):
     tot_design = sel.rides_day.sum()
     rates *= tot_design / rates.sum()
     cap = np.maximum(8, np.ceil(1.5 * sel.vehicles.values)).astype(int)
-    meta = dict(source="SIMULATED from calibrated gravity model; no Cairo trip records", tidal=tidal, n_hubs=N,
+    meta = dict(source="SIMULATED from the v2 revealed-behaviour demand model (assumed share won 8%) and the calibrated gravity model; no Cairo trip records", demand_model="v2_revealed_w8", tidal=tidal, n_hubs=N,
                 rides_day=float(rates.sum()), peak_hour_share=float(rates.sum((1, 2)).max() / rates.sum()),
                 fleet=int(sel.vehicles.sum()))
     DATA.mkdir(exist_ok=True)
