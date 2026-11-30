@@ -8,7 +8,7 @@ Where do microbus passengers get off at an interchange X, where do they need to 
 ## Headline (v2, after an independent review)
 - Wage-based willingness to pay: 1 of 994 candidate hubs is profitable; 20-hub portfolio EGP -0.19 / -0.10 / -0.01 M per month (p5 / p50 / p95), P(profit) 3%.
 - Revealed behaviour (6.0% of microbus trips already end with a paid motorised leg; the e-bike is assumed to win 8% of them): 59 of 994 hubs profitable, portfolio EGP -0.48 / +0.20 / +1.04 M per month, P(profit) 75%. Break-even share 1.6% at the best hub, 3.1% median over the top 20.
-- First model (flat 5% capture, still behind the web app's sliders and the rebalancing study): 51 of 994, portfolio EGP -0.19 / +0.15 / +0.70 M, break-even fare EGP 15-27 depending on hub.
+- First model (flat 5% capture; superseded in the web app's Explore sliders, which now use the revealed-behaviour model and show 59; still behind the Plan tab and the rebalancing study): 51 of 994, portfolio EGP -0.19 / +0.15 / +0.70 M, break-even fare EGP 15-27 depending on hub.
 - Hubs are not rank-separable; heat does not separate them either (summer surface temperature on the replaced walk is 43-46 C at 80% of hubs). Verdict: not a citywide business; a pilot at 3-5 hubs has to measure the share won.
 
 ## Web app

@@ -7,7 +7,8 @@ const STYLES = {
   dark: 'https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json',
   light: 'https://basemaps.cartocdn.com/gl/positron-gl-style/style.json'
 };
-const BASE = { fare: 1, capture: 0.05, umax: 8, life: 24, elast: 1.2 };
+const W0 = 0.08; // base share of today's paid last-leg riders won by the feeder (revealed-behaviour model, analysis_v2)
+const BASE = { fare: 1, capture: W0, umax: 8, life: 24, elast: 1.2 };
 const EC = { capex: 26900, theft: 0.10, ops: 800, ins: 60, overhead: 400, reb: 2, fee: 0.03, zoneOpex: 1500, hubCapex: 15000, hubLife: 36 };
 const RAMPS = {
   dark:  { loss: [240, 128, 60],  mid: [150, 158, 172], gain: [52, 200, 246] },
@@ -29,7 +30,7 @@ function econ(z, p) {
   const rideMin = (z.ride_km / 15) * 60 + 1;
   const fare = (8 + 1.5 * rideMin) * 0.85 * p.fare;
   const c = fare * (1 - EC.fee) - 15 * (z.ride_km / 30) - 0.1 - EC.reb;
-  const rides = (z.rides_day * p.capture) / 0.05 * Math.pow(p.fare, -(p.elast == null ? 1.2 : p.elast));
+  const rides = (z.rides_day * p.capture) / W0 * Math.pow(p.fare, -(p.elast == null ? 1.2 : p.elast));
   const A = (rides * 0.12 / 60) * (rideMin + 8);
   const fleet = Math.max(2, Math.ceil(erlangFleet(A, 0.10) / (1 - 0.15)), Math.ceil(rides / p.umax));
   const F = fixedPerVehicle(p.life);
@@ -270,7 +271,7 @@ function updateControlLabels() {
   $('oLife').textContent = S.p.life + ' months';
   $('hLife').textContent = 'Fixed cost EGP ' + nf0.format(Math.round(fixedPerVehicle(S.p.life))) + ' per vehicle per month (capex, theft, ops, insurance, overhead).';
   $('ctlSummary').textContent = '×' + S.p.fare.toFixed(2) + ' · ' + (S.p.capture * 100).toFixed(1).replace(/\.0$/, '') + '% · ' + S.p.umax + '/d · ' + S.p.life + 'mo';
-  [['rFare', 0.8, 2.5], ['rCap', 1, 15], ['rUmax', 4, 12], ['rLife', 9, 48], ['rEl', 0.5, 2]].forEach(([id, a, b]) => {
+  [['rFare', 0.8, 2.5], ['rCap', 2, 30], ['rUmax', 4, 12], ['rLife', 9, 48], ['rEl', 0.5, 2]].forEach(([id, a, b]) => {
     const el = $(id); el.style.setProperty('--p', ((+el.value - a) / (b - a)) * 100 + '%');
   });
   $('rFare').setAttribute('aria-valuetext', 'multiplier ' + S.p.fare.toFixed(2) + ', about EGP ' + typ.toFixed(1) + ' per ride');
@@ -635,7 +636,7 @@ function renderDetail(reset) {
     <h2 class="d-name">${esc(z.name)}</h2>
     <p class="d-meta">${z.routes} routes (${z.micro_routes} microbus) · ${z.terminating} terminate here · metro ${nf0.format(z.metro_dist_m)} m away</p>
     <div class="verdict" style="border-color:${vcol}"><span class="vd" style="background:${vcol}"></span>
-      <div><strong>${viable ? 'Viable at these settings' : 'Loses money at these settings'}</strong><span>fare ×${S.p.fare.toFixed(2)} · capture ${(S.p.capture * 100).toFixed(1).replace(/\.0$/, '')}% · break-even fare EGP ${z.breakeven_fare.toFixed(0)} (base)</span></div>
+      <div><strong>${viable ? 'Viable at these settings' : 'Loses money at these settings'}</strong><span>fare ×${S.p.fare.toFixed(2)} · wins ${(S.p.capture * 100).toFixed(1).replace(/\.0$/, '')}% of paid last-leg riders · break-even fare EGP ${z.breakeven_fare.toFixed(0)} (base)</span></div>
       <div class="big" style="color:${vcol}">${fmtK(e.profit)}<br><small style="font-family:var(--f-body);font-size:10px;color:var(--muted)">EGP / month</small></div></div>
     <div class="stats">
       <div class="stat"><span>Alights / day</span><b>${nf0.format(z.alight_day)}</b><small>modelled proxy</small></div>
@@ -678,7 +679,7 @@ function v2Note() {
     <div class="big-nums"><div class="bn"><b style="color:var(--gain)">${v.revealed.n_profitable} / ${v.n_candidates}</b><span>pay if the e-bike wins ${(v.w_prior * 100).toFixed(0)}% of today's paid-egress riders</span></div>
     <div class="bn"><b style="color:var(--loss)">${v.wage.n_profitable} / ${v.n_candidates}</b><span>pay under wage-based willingness to pay</span></div>
     <div class="bn"><b>${(v.w_star_best * 100).toFixed(1)}%</b><span>break-even share at the best hub (median ${(v.w_star_top20_median * 100).toFixed(1)}% over the top 20)</span></div></div>
-    <p>The sliders in this app use the simpler first model (a flat capture rate; ${S.kpis.hub.base_all_x.n_profitable} of ${v.n_candidates} at 5%). The written verdict in <code>docs/BUSINESS_MODEL.md</code> replaces that rate with behaviour observed in the TfC survey: ${(v.paid_egress_share * 100).toFixed(1)}% of microbus trips already end with a paid motorised leg. 20-hub portfolio profit: EGP ${v.revealed.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')} per month (p5 / p50 / p95), P(profit) ${(v.revealed.prob_profit * 100).toFixed(0)}%; under wage-based willingness to pay ${v.wage.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')}, P(profit) ${(v.wage.prob_profit * 100).toFixed(0)}%.</p></section>`;
+    <p>The Explore sliders use this model: demand comes from behaviour observed in the TfC survey, and the slider sets the share of those riders the feeder wins. The earlier flat 5% capture model gave ${S.kpis.hub.base_all_x.n_profitable} of ${v.n_candidates}; the Plan and Rebalance tabs still run on it. Observed: ${(v.paid_egress_share * 100).toFixed(1)}% of microbus trips already end with a paid motorised leg. 20-hub portfolio profit: EGP ${v.revealed.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')} per month (p5 / p50 / p95), P(profit) ${(v.revealed.prob_profit * 100).toFixed(0)}%; under wage-based willingness to pay ${v.wage.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')}, P(profit) ${(v.wage.prob_profit * 100).toFixed(0)}%.</p></section>`;
 }
 function heatEvidence() {
   const h = S.v2 && S.v2.heat; if (!h) return '';
@@ -739,7 +740,7 @@ function buildEvidence() {
     <section><h3>Verified vs assumed</h3><div class="legend3">
       <div class="lg3"><i class="sw real"></i><div><b>Measured</b> TfC survey trips and route network; TomTom walking and driving times (Mon 08:00 predicted peak, 14:00 off-peak); OpenStreetMap geometry.</div></div>
       <div class="lg3"><i class="sw model"></i><div><b>Modelled</b> interchange alighting proxy, onward band flow, destination cells, rides per day, Erlang-B fleets, Monte-Carlo ranges.</div></div>
-      <div class="lg3"><i class="sw assm"></i><div><b>Assumed</b> fares, unit costs (capex EGP 26,900, 10% theft/yr, 24-month life, 3% payment fee), 15 km/h scooter speed, 5% capture (elastic with fare), microbus wait, taxi prices. Tagged on every comparison.</div></div></div></section>
+      <div class="lg3"><i class="sw assm"></i><div><b>Assumed</b> fares, unit costs (capex EGP 26,900, 10% theft/yr, 24-month life, 3% payment fee), 15 km/h scooter speed, the feeder winning 8% of today's paid last-leg riders (elastic with fare), microbus wait, taxi prices. Tagged on every comparison.</div></div></div></section>
     <section><h3>Sources and attribution</h3><div class="attrib">Data: Transport for Cairo (CC BY / CC BY-NC), OpenStreetMap contributors, WorldPop, TomTom. Basemap: &copy; OpenStreetMap contributors &copy; CARTO. The app calls no APIs at run time beyond map tiles, fonts and CDN scripts; all analysis is precomputed in <code>data/</code>.</div></section>`;
 }
 let lastFocus = null;

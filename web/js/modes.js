@@ -88,7 +88,8 @@ M.init = function () {
   sw.innerHTML = M.order.map(([k, l]) => `<button role="tab" data-mode="${k}" aria-selected="${k === 'explore'}">${l}</button>`).join('') + '<i class="ms-thumb"></i>';
   brand.appendChild(sw);
   sw.addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) M.set(b.dataset.mode); });
-  const q = new URLSearchParams(location.search).get('mode') || (/mode=(\w+)/.exec(location.hash) || [])[1];
+  const q0 = new URLSearchParams(location.search).get('mode') || (/mode=(\w+)/.exec(location.hash) || [])[1];
+  const q = { rebalance: 'rebal', rebalancing: 'rebal', planner: 'plan' }[q0] || q0;
   if (q && M.mods[q]) setTimeout(() => M.set(q), 600);
   const qs = new URLSearchParams(location.search);
   if (qs.get('heat') === '1') M.setHeat(true);
