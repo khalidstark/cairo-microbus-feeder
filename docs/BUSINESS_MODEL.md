@@ -1,58 +1,57 @@
-# Business model, viability and pilot
+# Business model, viability and pilot (v2, rewritten with trip-level Cairo evidence)
 
-FX USD 1 = EGP 53.8 (sibling project, NBE 15 Nov 2026). Unit costs come from the sibling `cairo-lastmile-micromobility` assumptions (SOURCED or FLAGGED there; most operating lines are FLAGGED, i.e. assumptions with ranges). **Nothing here was validated in the field; the verdict is a range.**
+FX USD 1 = EGP 53.8. Unit costs still come from the sibling `cairo-lastmile-micromobility` assumptions (mostly FLAGGED). **Nothing here was validated in the field.** What changed in v2: the two weakest inputs, capture rate (was an assumed 1-15%) and willingness to pay (was an assumed EGP 19-20 fare), are now replaced by (a) revealed behaviour in 8,704 real TfC survey trips and (b) a Kigali-style trip-level counterfactual of 13,729 real survey trips routed with the sibling RAPTOR and TomTom. Code and outputs: `analysis_v2/`.
 
 ## 1. Verdict (plain)
-- At today's Cairo fare level (about EGP 19-20 realised for a 2.4 km ride) **only the very best interchanges pay: 51 of 994 candidate hubs are profitable at base assumptions** (2,294 rides/day, 313 vehicles, capex EGP 9.2 M, EGP 0.19 M/month in total, i.e. a thin margin of about EGP 3,700 per hub-month). Docked-at-both-ends zones never pay.
-- Break-even realised fare per ride: **EGP 15.2-16.4 at the best hubs (Bulaq Dakrur 15.7, Cairo University Metro 15.2, Bab Al Karim Mosque 15.3), median EGP 27 over the top 200, up to EGP 35**. Break-even utilisation is ~4.6 rides/vehicle/day (F = 2,605, contribution about EGP 19 with EGP 2/ride rebalancing); delivered at the best hubs 7.6 rides/vehicle/day (128 rides, 17 vehicles at Bulaq Dakrur) against public benchmarks of 2.2 (UK trials 2022-24) to ~10 (peak-season Voi).
-- Raising the fare to x1.6 (about EGP 32) with a price elasticity of capture of 1.2 does **not** help much: 62 of 901 viable hubs, EGP 0.43 M/month, because demand falls as fare rises. Fare is a lever only while the elasticity is low (campus pass, bundle, higher-income segments).
-- Monte-Carlo over 15 uncertain inputs, 20-hub portfolio: profit **EGP -0.19 M / +0.15 M / +0.70 M per month (5th / 50th / 95th percentile)**; P(portfolio profit > 0) = 75% (41% if fare multiplier <= 1.0, 91% if >= 1.5; the fare prior U(0.8, 2.0) is our choice, so read these as conditional). Drivers (Spearman with profit): capture rate 0.47, fare 0.45, utilisation cap 0.31, vehicle life 0.25, decay 0.24. Hubs with P(profit) > 50%: 45; > 80%: 3.
-- So the idea is **concentration-dependent**: it works at a few big interchanges that are also near campuses and offices, with disciplined fleet size and a fare near EGP 20-30; it is not a citywide business. A first version of this analysis (with a double-counted rebalancing cost, a utilisation floor above break-even and a gravity bug) said "zero hubs profitable at base"; the independent review changed that and we report the corrected result.
+**The corrected willingness to pay does not rescue the original premise, and it splits the verdict in two.**
+- *Wage-based value of time says no.* Price of fast access (APP_183 method; EGP of extra cost per minute saved) of an e-bike egress from a hub vs today's best transit-plus-walk: median **EGP 2.1 per minute (EGP 130/hour)**, 10th-90th percentile 0.9-6.3. Survey incomes (90% of answered trips are under EGP 6,000/month; CAPMAS 2023: 205 working hours/month) give a value of time of EGP 7/hour at 50% of wage (EGP 15/hour at 100%). Only **0.13% (50% wage) to 0.5% (100% wage) of transit trips** would pay. Under this lower bound the model gives 1 viable hub of 994, a 20-hub portfolio profit of EGP -0.19 / -0.10 / -0.01 M per month (p5/p50/p95), P(profit) 3%.
+- *Revealed behaviour says a niche exists.* In the TfC survey 6.0% (95% CI 5.5-6.5%) of microbus-family trips end with a paid motorised leg (tuktuk 5.7%, taxi, ride-hail) and 2.0% start with one; this share does **not rise with income** (logit coefficient on log income -0.15, 95% CI -0.30 to +0.04; poorest band 7.5%). Observed taxi/ride-hail takers pay EGP 0.66/min saved, about 2.7 times their full-wage value of time, so wages understate what people pay in Cairo. Under this scenario the best hubs pay: **59 of 994 hubs profitable at base** (51 before; 54 with the new population units), 20-hub portfolio profit **EGP -0.48 / +0.20 / +1.04 M per month** (before: -0.19 / +0.15 / +0.70), P(profit) 75% (before 75%).
+- *The e-bike is not the cheapest way to buy speed.* On the same trips and hub stops a tuktuk (assumed EGP 5 + 3/km, 18 km/h; no Cairo fare source found) costs EGP 1.0 per minute saved against 2.1 for the e-bike; the e-bike is cheaper per minute on 0.2% of trips and faster than the tuktuk on 30%. Taxi/ride-hail is cheaper per minute still (EGP 0.77) because it saves 40 minutes on the whole trip. The e-bike therefore has to win share from a cheaper incumbent on comfort, speed and reliability.
+- **So viability rests on one number the data cannot give: w, the share of today's paid-egress riders an e-bike hub wins.** Break-even w* is 1.6% at the best hub (Bulaq Dakrur), median 3.1% over the top 20 hubs; only 6% of all candidate hubs break even at our prior w = 8% (tri 2-30%). w is the top Monte-Carlo driver (Spearman 0.40) with utilisation cap 0.48, fare 0.41, vehicle life 0.30. The pilot exists to measure w.
+- **Hub rankings are not statistically separable** (section 3): under 90% conformal demand intervals no hub is confidently in the top 20, only 3 hubs have a profit lower bound above zero (12 at 80%), and 305 might be profitable. Say "a shortlist of about 60 candidates, a handful robust", not "the best 51".
+- Old fare logic still holds: fares above ~EGP 25 do not help because the price of fast access is already 3x the wage value of time.
 
-## 2. Does the demand at interchanges fix the sibling's problem?
-Partly. The sibling found open-street rail-station zones at EGP 17 earn 0.6-3 rides/vehicle/day. Here the best hubs reach 6-8 rides/vehicle/day in the model because ~19k alightings/day (Bulaq Dakrur, modelled) with ~1,100/day onward 1.5-3 km non-direct destinations give ~130 rides/day at 5% capture. That demand is a model output with a **proxy** for interchange volume, a decay fitted to whole-trip data, and a **capture rate with no Cairo evidence** (1-15% prior; UC Davis: 20.5% of scooter trips complement transit, which is a different quantity). Capture rate is the top driver of profit; the pilot's door counts exist to measure it.
+## 2. What the new evidence is, and what is still assumed
+| Item | Status |
+|---|---|
+| Paid-egress share 6.0%, paid-access 2.0%, flat in income and trip length | **Verified from real data** (TfC OD survey 2021-24, mode chains, bootstrap CI; conformal block-level 90% interval 0-14%) |
+| Median walk 692 m, transfer share 81% (K=1 nearest stop) falling to 61% (K=3 candidate stops), feasible 76% -> 81% | **Computed** from sibling RAPTOR + TfC GTFS (paper: 79% -> 42.6%, same direction, smaller drop because TfC routes are not network-shaped around stops) |
+| Car speeds 25.5-28.9 km/h, road circuity 1.47 | **Verified** (450 TomTom calls on real survey O-D, departAt Mon 2026-12-07) |
+| Value of time | Wage-based from survey income bands, CAPMAS 2023 205 h/month; the 50% factor is a convention, not a Cairo estimate |
+| Taxi fare (UberX card 7.25 + 2.7/km + 0.4/min, min 12; GoByTaxi 2025 10 + 3.5/km) | Secondary/undated web sources |
+| Tuktuk fare, e-bike walk-to-bike 2 min, 15 km/h, tuktuk 18 km/h | **Assumed** |
+| w (e-bike share of paid egress) | **Assumed prior** tri(2, 8, 30)%, anchored on the tuktuk comparison (e-bike faster on 30% of trips, dearer per minute on 99.8%) |
+| Unit costs, theft, life, utilisation | Still FLAGGED (unchanged) |
+| Survey income | 48% of core microbus trips did not answer; imputed by drawing from the answered distribution |
 
-## 3. Unit economics per vehicle-month (EGP, base; `scripts/econ.py`)
-| Line | Value | Status |
-|---|---:|---|
-| Capex 26,900 amortised over 24 months | 1,121 | FLAGGED (range 18.8k-43k; life 9-48 months) |
-| Theft/vandalism 10%/yr | 224 | FLAGGED (3-40%) |
-| Ops incl. routine rebalancing, excl. swaps | 800 | FLAGGED (450-1,500) |
-| Insurance | 60 | FLAGGED |
-| Overhead | 400 | FLAGGED |
-| **Fixed per vehicle-month** | **2,605** | |
-| Fare: (8 unlock + 1.5/min x ~10 min) x 0.85 realised = ~EGP 19-20 | | Rabbit 2022 price (EGP 6 + 1.0/min scooter; 8 + 1.25/min e-bike), updated by a flagged step |
-| Contribution per ride after 3% fee, swap (EGP 15 per 30 km), extra displaced-vehicle handling EGP 2 | ~EGP 17 | FLAGGED parts |
-Break-even rides/vehicle/day = F / (30 x contribution) = about 4.6-5.1. Hub capex EGP 15,000 and zone opex EGP 1,500/month per hub are added (the sibling has no such lines).
+## 3. Uncertainty and intervals
+- **Conformal (spatial-block, 3 km blocks, 5 spatial folds, covariate-shift weighted):** demand factor x/÷3.2 at 90% (size-stratified; held-out coverage 95.5% mean, minimum fold 87%; the unstratified version reaches 90.2% on average but only 71% in the worst fold, and gives x/÷4.8). 80%: x/÷2.4, coverage 86%. Covariate-shift weights (ESS 88 of 119 blocks) change coverage by about 1 point and were not needed.
+- Demand intervals propagated to profit: best hub Bulaq Dakrur EGP +16 k/month (90%: +1.9 k to +59 k), rank range 1-241.
+- MILP knapsack on the v2 table: exact (gap 0, < 0.3 s). Budget EGP 10 M: 50 hubs, EGP 240 k/month vs greedy-by-demand 237 k, greedy-by-throughput 125 k, random -597 k. Beyond EGP 20 M greedy rules lose money while the MILP stops at 59 hubs. A robust MILP (maximise the 90% lower-bound profit) buys only 3 hubs (EGP 45 k nominal, 5.5 k guaranteed) and shares 5-50% of hubs with the nominal solution.
+- OD model checks (`analysis_v2/od_validation/`): per-band trip-length shares fail the survey CI in 6 of 7 bands (1.5-3 km: 14.2% survey vs 11.2% model; Wasserstein-1 0.60 km vs 0.19 km noise floor); CPC 0.37 at 2 km blocks (ceiling 0.46), 0.68 at 5 km; model mass on unobserved pairs 58%; a hurdle model for zero pairs does not help (held-out CPC 0.356 vs 0.366); the model alighting profile is flat while survey times peak at 07-09 and 16-19. Spatial regimes (core beta 0.137 vs outer 0.164; sparse 0.124, medium 0.186, dense 0.147) add no out-of-sample skill, so one global beta is kept; a 1.0-1.3x multiplier on the 1.5-3 km band is the honest scenario. Shared population units (functional units + hourly attraction) change total band demand by -1% and the viable set by Jaccard 0.77, i.e. the result is not driven by the population layer.
 
-## 4. Willingness to pay: the weak point
-TomTom Routing (42 real X-Y pairs from 14 interchanges chosen in an earlier run of the model, 126 calls): median pedestrian trip **27 min** (2.3 km walked; the ratio to our Euclid x 1.32 network estimate is 0.98, an independent check of the circuity factor), median **car peak 10.5 min** (1.06x free flow: TomTom's Monday 08:00 prediction shows only mild congestion on these short links; it probably understates real corridor congestion) over a median 4.1 km (one-way streets). Microbus wait is unknown (no real headway data). A scooter or e-bike at 15 km/h on the walk route takes ~10 min, so ~17 min saved vs walking. At the 2024 average monthly wage EGP 6,336 (secondary source, about EGP 36/h) that saving is worth about EGP 10 at full wage and less at the usual 50% value of time, **below the EGP 19-27 the economics need**: the service needs higher-income, comfort-seeking riders or a third party (campus, employer, bundle). Ride-hail for 2-4 km costs about EGP 50 (FLAGGED), capping willingness to pay from above.
+## 4. Unit economics per vehicle-month (EGP, base; `scripts/econ.py`, unchanged)
+Fixed per vehicle-month 2,605 (capex 26,900 over 24 months 1,121; theft 224; ops 800; insurance 60; overhead 400). Fare (8 unlock + 1.5/min x ~10 min) x 0.85 = EGP 19-20 (Rabbit 2022 price, FLAGGED update); contribution about EGP 17 after fee, swaps, EGP 2 displaced handling. Break-even about 4.6-5.1 rides/vehicle/day; hub capex EGP 15,000, zone opex EGP 1,500/month. Wage-WTP and tuktuk competition suggest the realised fare may have to be nearer EGP 14-16 than 19-20, which moves break-even utilisation above 6 rides/vehicle/day: the fare was kept at base in the Monte-Carlo (tri 0.8-1.0-1.6) and its Spearman is 0.41.
 
-## 5. Revenue structures that can close the gap (ranked by plausibility)
-1. **Campus and compound contracts** at hubs next to universities (Cairo University hub at Giza Bridge, Cairo University metro, Ain Shams, Helwan University area): the operator receives a guaranteed monthly payment per vehicle (gap to cover ~EGP 2,000-2,700 per vehicle-month at EGP 20 fares) in exchange for access control, parking on private land and student passes. Private land also sidesteps the street ban (section 6).
-2. **Microbus-cooperative or Swvl-style bundle**: a combined ticket (microbus fare + EGP 8-15 feeder add-on) sold in the app; the operator pays a revenue share for being the integrated leg. No Egyptian precedent was found; this is a hypothesis for the pilot.
-3. **Governorate/NAT partnership**: parking boxes on stop forecourts and signage permits in return for data; likely cost-neutral at best.
-4. **Premium tier**: peak-priced and subscription passes (EGP 600-1,200/month) for office commuters near metro-adjacent hubs (Helwan Metro Bus, Cairo University Metro, 62-65 m from metro).
-5. Advertising: do not model above zero.
+## 5. Revenue structures that could close the gap (ranked)
+1. Campus and compound contracts (guaranteed payment per vehicle, gap EGP 2,000-2,700/vehicle-month at EGP 20 fares; private land avoids the street ban). This is now the main route because wage-based WTP is low.
+2. Microbus-cooperative or Swvl-style bundle (feeder add-on of EGP 8-15 to the microbus ticket); no Egyptian precedent found.
+3. Governorate/NAT partnership (forecourt boxes, permits for data).
+4. Premium subscription (EGP 600-1,200/month) for office commuters; the survey has too few high-income respondents (about 70 trips above EGP 8,000) to size this.
+5. Advertising: zero.
 
-## 6. Regulation, safety, theft (verified from press only; no decree text found)
-- Cairo governor, 28-29 Oct 2025: ban on "children's electric scooters" (Ahram Gate, opened); **6 Nov 2025 Ahram Gate reports a ban on all electric scooters on all Cairo streets**, with districts listing shops that sell or rent them and seizures with traffic police; same article states no specific e-scooter law exists. Giza (July 2025, SceneNow): ban limited to motorcycle-style scooters. No rental scheme or pilot permits found. Traffic Law 121/2008 text not opened. **E-bikes (pedal-assist) were not named in any source opened**, so the pilot should be **e-bike-first, on private or campus land, with written permission**, and treat open-street scooters as blocked until a permit is shown.
-- Safety: helmet and age rules unconfirmed (minimum rider age 16 per Rabbit 2022). 36% of Paris trips were group trips and walking is the usual substituted mode (Paris 6t, 2019); a safety case needs geofenced slow zones near interchanges and speed caps.
-- Theft/vandalism sources span 100x (0.5%/yr vendor claim to ~10% per month, Paris press); we carry 3-40%/yr. Battery theft is the practical threat; use locked battery bays and cage parking at campus hubs.
-- FX: capex is USD-priced and EGP moved 47.7 -> ~54-55 in 2026 (+15% local capex); fares are in EGP.
+## 6. Regulation, safety, theft (press only, unchanged)
+Cairo governor ban on electric scooters on streets reported by Ahram Gate (28-29 Oct and 6 Nov 2025); e-bikes not named in any source opened, so the pilot is e-bike-first on private or campus land with written permission. Helmet/age rules unconfirmed. Theft sources span 100x; 3-40%/yr carried. Capex is USD-priced (EGP moved about 15% in 2026).
 
 ## 7. Challenging our own idea
-1. **The egress-leg demand is inferred**: no Cairo data on where microbus passengers go after alighting; our decay is from whole trips and under-predicts the survey's 1.5-3 km share (10.2% vs 14.2%). Direction of bias: demand may be understated by up to ~1.4x or overstated if alighters mostly walk to nearby destinations (which is what many do).
-2. **Capture rate has no Cairo evidence.**
-3. **Interchange volume is a proxy** (routes x frequency x assumed load); TfC headways are constant all day and the survey is central-Cairo biased (9 districts with no stops; 94% of stops on trunks with >= 4 routes). Real boardings could differ in either direction.
-4. **Microbus drops anywhere**: passengers can ask the driver to stop near the destination; our direct-service filter (any shared route within 300 m) probably under-removes demand.
-5. **WTP vs required fare** (section 4).
-6. **Ban risk** is the largest non-modelled risk.
-7. Design A (docked both ends) never pays; the design needs free-floating drop-off plus vans, so rebalancing cost matters and is only approximated (EGP 2/ride beyond the ops line, range 0-6).
-8. Our first model run had errors (gravity bug, double-counted rebalancing, a utilisation floor above break-even); an independent review found them and the numbers above are the corrected ones.
+1. Paid-egress share is per whole survey trip; the egress leg length is not recorded, so the share of that 6% an e-bike can serve is assumed to be all of it (hub catchments scaled by the gravity band factor).
+2. w is unidentified; the tuktuk fare is assumed; there is no Cairo e-bike or scooter trip data.
+3. Survey incomes are mostly low and 48% missing; interview time is not trip time.
+4. The RAPTOR baseline uses expected waits (h/2) and TfC constant headways; microbus drops anywhere on request, so real access is better than modelled.
+5. Heat and hourly demand: the hook for the shared heat product exists but the product was not ready (see `analysis_v2/README.md`); no heat effect is claimed.
+6. Ban risk remains the largest non-modelled risk.
 
 ## 8. Pilot that would prove or kill it (3-5 hubs, 12 weeks, e-bikes, private land)
-- **Sites:** Bulaq Dakrur (throughput rank 4), Cairo University Metro (rank 10, campus + metro), Bab Al Karim Mosque - Nahya (rank 6), Haram Talbeya Bus Station (rank 45), Abou Wafya Bridge (rank 14). These are the five highest modelled profits at base fare (EGP 7.7-15 k/month each, P(profit) 0.79-0.85); Giza Bridge End - Cairo University (rank 1 by throughput) is the natural campus partner site but is less attractive in the corrected model. Pick 3 if permissions limit.
-- **Fleet:** 8-17 e-bikes per hub (model suggests 10-17 at 5% capture for these five; start at 8 and test the Erlang assumption).
-- **Measure:** rides/vehicle/day (kill if < 3 after week 6, scale-up if >= 6), realised fare/ride (target >= EGP 19), capture (rides divided by observed alightings via door counts at the stop, 2 observers x 3 peak hours, the only field data we need), trip-length and Y distribution (GPS), theft/loss rate, and a 5-question intercept survey on WTP.
-- **Decision rule:** continue only if two of three hubs reach >= 6 rides/vehicle/day at >= EGP 19 realised fare (or a partner covers the gap); otherwise stop. Cost of pilot: about EGP 1.5 M capex (4 hubs x 12 vehicles x EGP 26.9k + hub works, partly recoverable) plus about EGP 0.3 M for vans, app and staff over 12 weeks (FLAGGED).
+- Sites (highest base profit and lowest break-even w*): Bulaq Dakrur, Cairo University Metro, Bab Al Karim Mosque - Nahya, Haram Talbeya Bus Station, Abou Wafya Bridge.
+- Measure **w directly**: door counts of alighters at the stop (2 observers x 3 peak hours), share of observed tuktuk/taxi egress riders versus e-bike rides, realised fare, rides/vehicle/day (kill if < 3 after week 6; scale if >= 6 at realised fare >= EGP 16), 5-question WTP intercept survey including the tuktuk fare actually paid.
+- Decision rule: continue if the e-bike wins at least 3% of paid-egress riders at two of three hubs (the best-hub break-even) with a partner covering any gap; stop otherwise. Pilot cost about EGP 1.5 M capex plus EGP 0.3 M for 12 weeks (FLAGGED).
