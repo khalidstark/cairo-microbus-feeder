@@ -1,0 +1,319 @@
+{
+ "what_lst_is": "Landsat 8/9 land-SURFACE temperature, summer median 2021-25, about 10:30 local. Not air temperature, not felt temperature.",
+ "n_hubs": 994,
+ "n_pairs": 51461,
+ "walk_speed_ms": 1.3,
+ "api_check": {
+  "max_abs_diff_lst_c": 0.01924896240234375,
+  "max_abs_diff_shade": 0.006152377513777424
+ },
+ "coverage_min": 1.0,
+ "exposure_all_hubs": {
+  "walk_min": {
+   "p10": 28.78758409719683,
+   "p50": 29.70188231691317,
+   "p90": 30.749576708016573,
+   "cv": 0.028028106164499456
+  },
+  "lst_mean": {
+   "p10": 42.962114374994634,
+   "p50": 44.664010017089,
+   "p90": 46.25758898288196,
+   "cv": 0.032141566152062075
+  },
+  "hot45": {
+   "p10": 0.09469931766147494,
+   "p50": 0.36259201579785844,
+   "p90": 0.7766213098989284,
+   "cv": 0.6465557250290696
+  },
+  "hot50": {
+   "p10": 0.0,
+   "p50": 0.002107543476203553,
+   "p90": 0.030218378776002676,
+   "cv": 2.746683424639837
+  },
+  "shade": {
+   "p10": 0.1271943086588242,
+   "p50": 0.24297862022809047,
+   "p90": 0.34069881926261975,
+   "cv": 0.3614727803761495
+  },
+  "sun_min": {
+   "p10": 19.497628614308617,
+   "p50": 22.50150611975681,
+   "p90": 26.118766130877205,
+   "cv": 0.1150694706981324
+  },
+  "E": {
+   "p10": 240.69984907589046,
+   "p50": 286.65518206175966,
+   "p90": 336.1077223823572,
+   "cv": 0.14189056975262365
+  }
+ },
+ "exposure_viable": {
+  "lst_mean": {
+   "p10": 43.17306489671985,
+   "p50": 43.894073198466835,
+   "p90": 45.55234377525211,
+   "cv": 0.024346457773872204
+  },
+  "hot45": {
+   "p10": 0.0551210468878008,
+   "p50": 0.13423069512592953,
+   "p90": 0.6329682920671847,
+   "cv": 0.9287089923241336
+  },
+  "shade": {
+   "p10": 0.2143448562757025,
+   "p50": 0.29038817294641556,
+   "p90": 0.36308756318486013,
+   "cv": 0.1962440791601414
+  },
+  "sun_min": {
+   "p10": 18.58705262346856,
+   "p50": 20.87218878486777,
+   "p90": 23.421294703178795,
+   "cv": 0.08290763467070929
+  },
+  "E": {
+   "p10": 239.42663118710965,
+   "p50": 263.0593903724918,
+   "p90": 313.9978435773289,
+   "cv": 0.11264022445985952
+  }
+ },
+ "exposure_not_viable": {
+  "lst_mean": {
+   "p10": 42.95930611439878,
+   "p50": 44.74576625277471,
+   "p90": 46.31020887967139,
+   "cv": 0.032415114032514174
+  },
+  "hot45": {
+   "p10": 0.1038554465344391,
+   "p50": 0.3747732190004037,
+   "p90": 0.7801640042709349,
+   "cv": 0.6282526837499967
+  },
+  "shade": {
+   "p10": 0.12338261465823461,
+   "p50": 0.23772583399445663,
+   "p90": 0.33801893629228463,
+   "cv": 0.36869504855752555
+  },
+  "sun_min": {
+   "p10": 19.531775396679695,
+   "p50": 22.64338810276936,
+   "p90": 26.17763956616088,
+   "cv": 0.1152255272815948
+  },
+  "E": {
+   "p10": 241.71801822531592,
+   "p50": 289.08372109063595,
+   "p90": 337.0408588689981,
+   "cv": 0.14254408977812155
+  }
+ },
+ "lst_unc_c_mean": 2.03372797604219,
+ "spearman_E_vs_profit": -0.17716502906980205,
+ "spearman_lst_vs_profit": -0.16446932211923712,
+ "spearman_shade_vs_profit": 0.17919492237702578,
+ "viable_in_hottest_quartile": 6,
+ "viable_in_coolest_quartile": 26,
+ "n_viable": 59,
+ "hot_and_viable": [
+  {
+   "x": 55,
+   "name": "10th of Ramadan Station - Ismailiya Desert Road",
+   "profit_month": 2558,
+   "lst_mean": 48.0,
+   "sun_min": 26.4,
+   "shade": 0.105,
+   "E": 383
+  },
+  {
+   "x": 38,
+   "name": "10th of Ramadan (Asher Men Ramadan) Station",
+   "profit_month": 2122,
+   "lst_mean": 46.6,
+   "sun_min": 23.4,
+   "shade": 0.199,
+   "E": 340
+  },
+  {
+   "x": 19,
+   "name": "Madinat Al Bo'oth Al Eslamyya",
+   "profit_month": 201,
+   "lst_mean": 46.1,
+   "sun_min": 23.5,
+   "shade": 0.195,
+   "E": 324
+  },
+  {
+   "x": 13,
+   "name": "Abou Wafya Bridge",
+   "profit_month": 7794,
+   "lst_mean": 45.7,
+   "sun_min": 23.0,
+   "shade": 0.231,
+   "E": 319
+  },
+  {
+   "x": 7,
+   "name": "Al Sahel Youth Center",
+   "profit_month": 5746,
+   "lst_mean": 45.7,
+   "sun_min": 24.0,
+   "shade": 0.197,
+   "E": 319
+  },
+  {
+   "x": 12,
+   "name": "Abboud",
+   "profit_month": 2598,
+   "lst_mean": 45.7,
+   "sun_min": 24.2,
+   "shade": 0.185,
+   "E": 318
+  }
+ ],
+ "sensitivity": {
+  "note": "ASSUMED response parameters. There is no Cairo evidence that heat changes mode choice or walking speed; this is a what-if, not a finding.",
+  "base": {
+   "n_viable": 59,
+   "viable_jaccard": 1.0,
+   "top20_overlap": 1.0,
+   "spearman_profit_rank": 0.9999999999999998,
+   "max_rank_shift_in_base_top20": 0,
+   "top20_profit_month": 157173.77431052775,
+   "best_hub": "Bulaq Dakrur"
+  },
+  "u_sun_x_hot45": {
+   "p10": 0.06421911432545403,
+   "p50": 0.2684568881604501,
+   "p90": 0.6608608642210595,
+   "cv": 0.7228335841936208
+  },
+  "B1_relative": {
+   "eta_0.5": {
+    "n_viable": 59,
+    "viable_jaccard": 0.9032258064516129,
+    "top20_overlap": 0.8,
+    "spearman_profit_rank": 0.944136005820711,
+    "max_rank_shift_in_base_top20": 10,
+    "top20_profit_month": 165931.3424666879,
+    "best_hub": "Bulaq Dakrur"
+   },
+   "eta_1.0": {
+    "n_viable": 58,
+    "viable_jaccard": 0.8870967741935484,
+    "top20_overlap": 0.8,
+    "spearman_profit_rank": 0.8730013504946849,
+    "max_rank_shift_in_base_top20": 19,
+    "top20_profit_month": 154209.18353575247,
+    "best_hub": "Bulaq Dakrur"
+   },
+   "eta_2.0": {
+    "n_viable": 53,
+    "viable_jaccard": 0.7777777777777778,
+    "top20_overlap": 0.75,
+    "spearman_profit_rank": 0.7571738745747127,
+    "max_rank_shift_in_base_top20": 28,
+    "top20_profit_month": 154860.50879568595,
+    "best_hub": "Cairo University Metro"
+   }
+  },
+  "B2_absolute_summer_daytime": {
+   "theta_0.25": {
+    "n_viable": 63,
+    "viable_jaccard": 0.9365079365079365,
+    "top20_overlap": 0.9,
+    "spearman_profit_rank": 0.9190104937569974,
+    "max_rank_shift_in_base_top20": 15,
+    "top20_profit_month": 166231.16173485556,
+    "best_hub": "Bulaq Dakrur",
+    "rides_uplift_median": 0.06711422204011264
+   },
+   "theta_0.5": {
+    "n_viable": 65,
+    "viable_jaccard": 0.9076923076923077,
+    "top20_overlap": 0.8,
+    "spearman_profit_rank": 0.8608739687055822,
+    "max_rank_shift_in_base_top20": 15,
+    "top20_profit_month": 171511.18001874982,
+    "best_hub": "Bulaq Dakrur",
+    "rides_uplift_median": 0.13422844408022505
+   },
+   "theta_1.0": {
+    "n_viable": 72,
+    "viable_jaccard": 0.8194444444444444,
+    "top20_overlap": 0.85,
+    "spearman_profit_rank": 0.7529760689262721,
+    "max_rank_shift_in_base_top20": 17,
+    "top20_profit_month": 196047.7787976016,
+    "best_hub": "Cairo University Metro",
+    "rides_uplift_median": 0.2684568881604501
+   }
+  },
+  "B2_annual_blend_weight_1_6": {
+   "theta_0.25": {
+    "n_viable": 61,
+    "viable_jaccard": 0.9672131147540983,
+    "top20_overlap": 0.9,
+    "spearman_profit_rank": 0.9903927351932877,
+    "max_rank_shift_in_base_top20": 18,
+    "top20_profit_month": 159859.30990083574,
+    "best_hub": "Bulaq Dakrur",
+    "rides_uplift_median": 0.011185703673352088
+   },
+   "theta_0.5": {
+    "n_viable": 63,
+    "viable_jaccard": 0.9365079365079365,
+    "top20_overlap": 0.8,
+    "spearman_profit_rank": 0.9808297629222172,
+    "max_rank_shift_in_base_top20": 16,
+    "top20_profit_month": 159996.4608142216,
+    "best_hub": "Bulaq Dakrur",
+    "rides_uplift_median": 0.022371407346704175
+   },
+   "theta_1.0": {
+    "n_viable": 63,
+    "viable_jaccard": 0.9365079365079365,
+    "top20_overlap": 0.85,
+    "spearman_profit_rank": 0.9440234966708658,
+    "max_rank_shift_in_base_top20": 16,
+    "top20_profit_month": 157385.08421216696,
+    "best_hub": "Bulaq Dakrur",
+    "rides_uplift_median": 0.04474281469340835
+   }
+  },
+  "price_of_fast_access_heat_weighted_walk": {
+   "note": "perceived minutes of walk-all-the-way trips inflated by theta x mean u; transit+walk trips unchanged (egress walk minutes not separable)",
+   "mean_u": 0.24574875814639693,
+   "by_theta": {
+    "theta_0": {
+     "median_lambda_egp_per_min": 2.156448818017955,
+     "n": 4223,
+     "walk_all_way_share": 0.04783329386691925
+    },
+    "theta_0.25": {
+     "median_lambda_egp_per_min": 2.144246644572528,
+     "n": 4245,
+     "walk_all_way_share": 0.05276796230859835
+    },
+    "theta_0.5": {
+     "median_lambda_egp_per_min": 2.1314125395798413,
+     "n": 4266,
+     "walk_all_way_share": 0.05743084857008908
+    },
+    "theta_1.0": {
+     "median_lambda_egp_per_min": 2.1040126706271907,
+     "n": 4293,
+     "walk_all_way_share": 0.06335895644071744
+    }
+   }
+  }
+ }
+}
