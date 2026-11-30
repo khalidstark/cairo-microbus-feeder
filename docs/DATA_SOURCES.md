@@ -24,3 +24,5 @@ Meta HRSL Egypt (30 m, 2020), Kontur population, HOT/OSM buildings, Overture (se
 - OD survey is a sample with national-road coverage (many long trips); we use only microbus/minibus/bus-family trips with both ends in the urban core.
 - OSM POI coverage in Egypt is incomplete; jobs layer (TfC 2019) mitigates for work attraction.
 - No field survey was or could be done: capture rate, theft, vehicle life and utilisation are assumptions swept in Monte-Carlo.
+- Shared heat product (`/Users/khalid/projects/_shared_data/heat`, built by the sibling cairo-heat-walk project, read-only here): Landsat 8/9 Collection 2 Level 2 surface temperature (USGS, public domain), summer 2021-25 composites at 30 m, modelled building and tree shade. Surface temperature at about 10:30 local, not air or felt temperature; accuracy about 2 C.
+- Shared 3D building tiles (`/Users/khalid/projects/_shared_data/tiles/buildings`, 150 MB, not committed): GlobalBuildingAtlas LoD1 (TUM), heights estimated and biased low; display only, not used in any number.

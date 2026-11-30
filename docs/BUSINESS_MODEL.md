@@ -48,7 +48,7 @@ Cairo governor ban on electric scooters on streets reported by Ahram Gate (28-29
 2. w is unidentified; the tuktuk fare is assumed; there is no Cairo e-bike or scooter trip data.
 3. Survey incomes are mostly low and 48% missing; interview time is not trip time.
 4. The RAPTOR baseline uses expected waits (h/2) and TfC constant headways; microbus drops anywhere on request, so real access is better than modelled.
-5. Heat and hourly demand: the hook for the shared heat product exists but the product was not ready (see `analysis_v2/README.md`); no heat effect is claimed.
+5. Heat: the walk the e-bike replaces is hot everywhere (median 30 min, 22 of them in direct sun at 15:00, summer surface temperature 43-46 C on the walks of 80% of hubs; Landsat surface temperature at about 10:30, not felt temperature). No heat effect is claimed in any number above: there is no Cairo evidence that heat moves people to a paid egress. As a labelled sensitivity with an assumed response the viable set moves from 59 to 53-72 hubs and the top-20 overlap stays 75-90% (`docs/OR_MODEL.md` section 6). Only 6 of the 59 viable hubs are in the hottest quarter of walks; one of them is the pilot site Abou Wafya Bridge. Hourly demand is still not observed.
 6. Ban risk remains the largest non-modelled risk.
 
 ## 8. Pilot that would prove or kill it (3-5 hubs, 12 weeks, e-bikes, private land)

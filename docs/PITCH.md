@@ -18,6 +18,9 @@ TfC GTFS (602 routes, 1,177 interchanges); **22,220 TfC OD survey trips** with m
 - Behaviour says otherwise: 6% of trips already pay for a motorised egress, even the poorest. If an e-bike hub wins 8% of that market, **59 of 994 hubs pay** (51 before), portfolio EGP -0.48 / +0.20 / +1.04 M per month; break-even needs only 1.6-3% at the best hubs.
 - The tuktuk is the real competitor: EGP 1.0 per minute saved against 2.1 for the e-bike.
 - Hubs are not rank-separable (no hub confidently top-20; 3 robust at 90%, 12 at 80%), so we recommend a shortlist and a pilot, not a ranking.
+- Heat does not change the verdict. The walk the e-bike replaces is hot at every hub (median 30 min, 22 in direct sun; summer surface temperature 43-46 C, Landsat at about 10:30, not felt temperature), so heat cannot separate good hubs from bad ones; with an assumed heat response the viable set moves from 59 to 53-72 hubs (labelled sensitivity, no Cairo evidence).
+- Operations (simulated demand, `docs/REBALANCING.md`): on the 51-hub base design, hourly rebalancing lifts service from 84% to 95-98% and halves the cost of lost trips; an OR rolling-horizon LP is cheapest, a HAGAS-style multi-agent RL did not beat it. 1-2 vans are enough.
+- Planning tool (`docs/CLIPPER.md`): the hub set re-solves in the browser in about 1 ms and is checked against the exact MILP (mean gap 0.06-0.30%).
 - Verdict: **not a citywide business; viable at a handful of interchanges only if the e-bike wins at least about 3% of paid-egress riders, which no data can tell us yet.**
 
 ## Business model
@@ -30,7 +33,7 @@ Campus/compound contracts and microbus-app bundles first; e-bike-first on privat
 | 0:45-2:00 | The network: 602 routes, 1,177 interchanges | App main view |
 | 2:00-3:30 | Trip-level counterfactual: one real survey trip, transit vs e-bike vs taxi | Journey legs, price of fast access |
 | 3:30-5:00 | Evidence: 6% paid egress, wage WTP vs revealed WTP, tuktuk comparison | Charts |
-| 5:00-6:30 | Siting and fleet: MILP vs baselines, robust MILP, docked design fails | KPI strip, budget sweep |
+| 5:00-6:30 | Siting and fleet: MILP vs baselines, robust MILP; instant re-solve; a simulated day of rebalancing | Plan mode, Rebalance mode, 3D view with orbit |
 | 6:30-8:00 | Uncertainty: Monte-Carlo, conformal intervals, rank ties, break-even w* | Hub intervals |
-| 8:00-9:00 | Honest limits: model fails on short trips, w unidentified, ban | List |
+| 8:00-9:00 | Honest limits: model fails on short trips, w unidentified, ban; heat is uniform, shade is the lever | Surface-heat layer, list |
 | 9:00-10:00 | Pilot and team (transport, OR, economics, policy, UX) | Pilot highlight |
