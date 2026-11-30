@@ -48,7 +48,8 @@ V.set = function (on, opt = {}) {
   interact(on);
   if (map.isStyleLoaded()) buildings();
   const dur = opt.instant || C().REDUCED ? 0 : 1400;
-  map.easeTo({ pitch: on ? V.PITCH : 0, bearing: on ? V.BEARING : 0, zoom: on ? Math.max(map.getZoom(), C().isMobile() ? 10.6 : 11.3) : map.getZoom(), duration: dur, essential: true });
+  const f = C().fitInfo(), cam = { pitch: on ? V.PITCH : 0, bearing: on ? V.BEARING : 0, duration: dur, essential: true };
+  if (f) map.fitBounds(f.bounds, Object.assign({ padding: f.padding, maxZoom: f.maxZoom }, cam)); else map.easeTo(cam);
   const u = new URLSearchParams(location.search); if (on) u.set('view', '3d'); else { u.delete('view'); u.delete('orbit'); }
   history.replaceState(null, '', location.pathname + (u.toString() ? '?' + u : '') + location.hash);
   if (window.Modes) window.Modes.placeLayerBox();
@@ -65,7 +66,9 @@ V.orbit = function (on) {
 V.init = function () {
   const map = C().map;
   ['dragstart', 'wheel', 'touchstart'].forEach((ev) => map.on(ev, () => V.orbiting && V.orbit(false)));
-  map.on('style.load', () => { if (V.on) buildings(); });
+  /* a theme switch replaces the style and drops our source and layer: put them back as soon as the new style can take them */
+  const again = () => { if (V.on && V.tiles && !map.getLayer('bld-3d')) { try { buildings(); } catch (e) { /* style not ready yet: the next event retries */ } } };
+  ['style.load', 'styledata', 'idle'].forEach((ev) => map.on(ev, again));
   map.on('zoomend', () => { if (V.on) C().recompute(); });
   const q = new URLSearchParams(location.search);
   const start = () => { if (q.get('view') === '3d') { V.set(true, { instant: true }); if (q.get('orbit') === '1') V.orbit(true); } };

@@ -79,7 +79,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
 .pill:hover { transform: translateY(-1px); border-color: var(--accent); }
 .pill.icon { width: 44px; padding: 0; justify-content: center; }
 #btnPilot svg { fill: none; }
-#btnPilot[aria-pressed="true"], #dPilot[aria-pressed="true"] { background: var(--gold); color: #1b1400; border-color: var(--gold); }
+#btnPilot[aria-pressed="true"] { background: var(--gold); color: #1b1400; border-color: var(--gold); }
 #btnPilot[aria-pressed="true"] svg { fill: currentColor; }
 .i-sun { display: none; }
 :root[data-theme="dark"] .i-sun { display: block; }

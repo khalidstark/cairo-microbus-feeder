@@ -53,7 +53,7 @@ function refresh() {
   $('rebKpis').innerHTML = [
     ['Service rate', pct(k.service_rate), 'of simulated trips served' + ci(cp, 'service_rate')], ['Lost trips', fmt(k.lost_trips), (base && st.pol !== 'none' ? d('lost_trips', -1) : 'no vehicle at hub') + ci(cp, 'lost_trips')],
     ['Relocation', fmt(k.reloc_km) + ' km', 'van distance'], ['Cost', (k.cost_egp / 1000).toFixed(1) + 'k', 'EGP incl. lost-trip penalty'], ['Net CO₂', fmt(k.co2_kg) + ' kg', 'per day, negative = saved']
-  ].map((x, i) => `<div class="kpi${i === 2 || i === 4 ? ' hide-s' : ''}"><span class="k-l">${x[0]}</span><b>${x[1]}</b><span class="k-s">${x[2]}</span></div>`).join('');
+  ].map((x, i) => `<div class="kpi${i === 2 || i === 4 ? ' hide-s' : ''}"><span class="k-l"${x[0] === 'Service rate' ? ' data-s="Service"' : ''}>${x[0]}</span><b>${x[1]}</b><span class="k-s">${x[2]}</span></div>`).join('');
   upd(); Cx().redraw();
 }
 function drawTimeline() {
@@ -119,10 +119,15 @@ async function enter() {
     if (!st.data.policies.includes(st.pol)) st.pol = st.data.policies[0];
     build(); st.loaded = true; window.addEventListener('resize', drawTimeline);
   }
-  const C = Cx(), b = new maplibregl.LngLatBounds(); st.data.hubs.forEach((h) => b.extend([h.lon, h.lat]));
-  C.map.fitBounds(b, { padding: C.isMobile() ? { top: 190, bottom: 200, left: 30, right: 30 } : { top: 110, bottom: 220, left: 400, right: 80 }, maxZoom: 12.6, duration: C.REDUCED ? 0 : 1100 });
+  const C = Cx(), f = fitInfo();
+  C.map.fitBounds(f.bounds, { padding: f.padding, maxZoom: f.maxZoom, duration: C.REDUCED ? 0 : 1100 });
   st.t = 0; refresh(); play(!C.REDUCED);
 }
+function fitInfo() {
+  if (!st.loaded) return null;
+  const C = Cx(), b = new maplibregl.LngLatBounds(); st.data.hubs.forEach((h) => b.extend([h.lon, h.lat]));
+  return { bounds: b, padding: C.isMobile() ? { top: 190, bottom: 200, left: 30, right: 30 } : { top: 110, bottom: 220, left: 400, right: 80 }, maxZoom: 12.6 };
+}
 function exit() { play(false); $('tip').hidden = true; }
-window.Modes.register('rebal', { enter, exit, layers, hover, click() {}, animating, theme() { drawTimeline(); }, state: st });
+window.Modes.register('rebal', { enter, exit, layers, hover, fitInfo, click() {}, animating, theme() { drawTimeline(); }, state: st });
 })();

@@ -126,8 +126,8 @@ function render() {
   const speed = ex && ex.ms ? ex.ms / Math.max(0.01, r.ms) : null;
   $('planKpis').innerHTML = [
     ['Hubs', r.n, 'of ' + st.cand.length + ' candidates'], ['Rides / day', nf(rides), 'served by the plan'], ['Vehicles', nf(ev.vehicles), 'Erlang-B sized'],
-    ['Capex', (ev.capex / 1e6).toFixed(1) + 'M', 'EGP'], ['Profit / month', (ev.profit >= 0 ? '+' : '−') + Cx().fmtK(Math.abs(ev.profit), false), 'EGP, full fleet model'], ['Demand covered', cov.toFixed(0) + '%', 'of modelled onward rides']
-  ].map((k, i) => `<div class="kpi${i === 2 || i === 3 ? ' hide-s' : ''}"><span class="k-l">${k[0]}</span><b${k[0] === 'Profit / month' ? ` style="color:var(--${ev.profit >= 0 ? 'gain' : 'loss'})"` : ''}>${k[1]}</b><span class="k-s">${k[2]}</span></div>`).join('');
+    ['Capex', (ev.capex / 1e6).toFixed(1) + 'M', 'EGP'], ['Profit / month', (ev.profit >= 0 ? '+' : '−') + Cx().fmtK(Math.abs(ev.profit), false), 'EGP, full fleet model', 'Profit / mo'], ['Demand covered', cov.toFixed(0) + '%', 'of modelled onward rides', 'Covered']
+  ].map((k, i) => `<div class="kpi${i === 2 || i === 3 ? ' hide-s' : ''}"><span class="k-l"${k[3] ? ` data-s="${k[3]}"` : ''}>${k[0]}</span><b${k[0] === 'Profit / month' ? ` style="color:var(--${ev.profit >= 0 ? 'gain' : 'loss'})"` : ''}>${k[1]}</b><span class="k-s">${k[2]}</span></div>`).join('');
   let h = bar('CLIPPER shortlist (this browser)', r.ms, r.obj, ref, 'a', r.greedyObj < r.obj - 1 ? `greedy ${nf(r.greedyObj)} then swap polish` : '');
   h += bar('Plain greedy, full scan', st.greedy.ms, st.greedy.obj, ref, 'b', st.greedy.evals > 0 ? nf(st.greedy.evals) + ' gain evaluations vs ' + nf(r.evals) : '');
   if (ex) h += bar('Exact MILP (HiGHS)', ex.ms, ex.obj, ref, 'c', ex.src === 'live' ? 'solved live in your browser (WebAssembly)' : 'precomputed offline for this setting' + (speed ? ' · CLIPPER ' + (speed >= 10 ? speed.toFixed(0) : speed.toFixed(1)) + '× faster' : ''));
@@ -202,12 +202,18 @@ async function enter() {
       st.cand = cand; st.lattice = lat; st.inst = CL().makeInstance(cand); st.ready = true;
     } catch (e) { $('plBadge').textContent = 'data error'; return; }
   }
-  const C = Cx(), b = new maplibregl.LngLatBounds(), q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(p * (a.length - 1))];
-  const lo = st.cand.map((c) => c.lon), la = st.cand.map((c) => c.lat);
-  b.extend([q(lo, 0.03), q(la, 0.03)]); b.extend([q(lo, 0.97), q(la, 0.97)]);
-  C.map.fitBounds(b, { padding: C.isMobile() ? { top: 230, bottom: 150, left: 20, right: 20 } : { top: 80, bottom: 150, left: 400, right: 60 }, maxZoom: 12, duration: C.REDUCED ? 0 : 1100 });
   solve();
+  const C = Cx(), f = fitInfo();
+  C.map.fitBounds(f.bounds, { padding: f.padding, maxZoom: f.maxZoom, duration: C.REDUCED ? 0 : 1100 });
+}
+/* what to frame: all candidates in the flat view, the chosen hubs in 3D (the columns are the subject there) */
+function fitInfo() {
+  if (!st.ready) return null;
+  const C = Cx(), b = new maplibregl.LngLatBounds(), q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(p * (a.length - 1))], d3 = window.View3D && window.View3D.on;
+  const pts = d3 && st.res && st.res.sel.length ? st.res.sel.map((i) => st.cand[i]) : st.cand, lo = pts.map((c) => c.lon), la = pts.map((c) => c.lat), e = d3 ? 0 : 0.03;
+  b.extend([q(lo, e), q(la, e)]); b.extend([q(lo, 1 - e), q(la, 1 - e)]);
+  return { bounds: b, padding: C.isMobile() ? { top: 230, bottom: 150, left: 30, right: 30 } : { top: 110, bottom: 160, left: 420, right: 80 }, maxZoom: d3 ? 13 : 12 };
 }
 function exit() { $('tip').hidden = true; Cx().map.getCanvas().style.cursor = ''; }
-window.Modes.register('plan', { enter, exit, layers, click, hover, theme() {}, state: st, solveNow: solve });
+window.Modes.register('plan', { enter, exit, layers, click, hover, fitInfo, theme() {}, state: st, solveNow: solve });
 })();

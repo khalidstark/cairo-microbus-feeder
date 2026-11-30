@@ -9,6 +9,7 @@ M.animating = () => !!(M.mods[M.cur] && M.mods[M.cur].animating && M.mods[M.cur]
 M.layers = (th, now) => (M.mods[M.cur] ? M.mods[M.cur].layers(th, now) : []);
 M.click = (info) => M.mods[M.cur] && M.mods[M.cur].click && M.mods[M.cur].click(info);
 M.hover = (info) => M.mods[M.cur] && M.mods[M.cur].hover && M.mods[M.cur].hover(info);
+M.fitInfo = () => (M.mods[M.cur] && M.mods[M.cur].fitInfo ? M.mods[M.cur].fitInfo() : null);
 M.themeChanged = () => { const m = M.mods[M.cur]; if (m && m.theme) m.theme(); };
 
 /* shared overlay layers: population units (from _shared_data/population) and land-surface temperature (from _shared_data/heat,
@@ -43,7 +44,7 @@ M.heatNote = (txt) => { const el = document.getElementById('hlNote'); if (el) el
 function placeLayerBox() {
   const b = document.getElementById('layerBox'); if (!b) return;
   if (!C().isMobile()) { b.style.top = ''; return; }
-  const k = ['kpis', 'planKpis', 'rebKpis'].map((id) => document.getElementById(id)).find((el) => el && el.offsetParent !== null);
+  const k = ['kpis', 'planKpis', 'rebKpis'].map((id) => document.getElementById(id)).find((el) => el && getComputedStyle(el).display !== 'none');
   b.style.top = (k ? Math.round(k.getBoundingClientRect().bottom) + 8 : 190) + 'px';
 }
 M.placeLayerBox = placeLayerBox;

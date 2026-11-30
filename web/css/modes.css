@@ -119,3 +119,6 @@ body.has-detail #layerBox { right: 420px; }
   body.has-detail #layerBox, body.ctl-open #layerBox { display: none; }
 }
 #tip span { display: block; } #tip span + span { margin-top: 3px; }
+@media (max-width: 820px) { .k-l[data-s] { font-size: 0 !important; } .k-l[data-s]::after { content: attr(data-s); font-size: 9.5px; } }
+@media (max-width: 820px) { #rebKpis { grid-template-columns: repeat(3, 1fr); } #rebPanel { top: auto; } }
+#dPilot[aria-pressed="true"] svg { fill: currentColor; }

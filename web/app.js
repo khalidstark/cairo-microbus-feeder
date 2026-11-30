@@ -101,7 +101,7 @@ function haversine(a, b, c, d) {
 
 // context for the mode modules (js/modes.js, planner.js, rebalance.js)
 window.CFZ = { kick: () => kick(), S, $, RAMPS, GOLD, REDUCED, isMobile, esc, fmtK, fmtN, fmtSigned, nf0, rgba, ringPath, curve, haversine, pad: () => pad(),
-  get map() { return map; }, get overlay() { return overlay; }, redraw: () => setLayers(performance.now()), recompute: () => recompute(), theme: () => S.theme };
+  get map() { return map; }, get overlay() { return overlay; }, fitInfo: () => fitInfo(), redraw: () => setLayers(performance.now()), recompute: () => recompute(), theme: () => S.theme };
 
 // ---------- boot ----------
 async function boot() {
@@ -327,12 +327,25 @@ function pad() {
   }
   return { top: 90, bottom: 150, left: 380, right: S.sel != null ? 430 : 80 };
 }
-function fitZone() {
-  const z = S.byId.get(S.sel); if (!z) return;
+function zoneBounds(z) {
   const b = new maplibregl.LngLatBounds([z.lon, z.lat], [z.lon, z.lat]);
   (S.arcs[z.id] || []).forEach((a) => b.extend([a[0], a[1]]));
   b.extend(ringPath(z.lon, z.lat, 1500, 8)[0]);
-  map.fitBounds(b, { padding: pad(), maxZoom: 13.6, duration: REDUCED ? 0 : 1500, essential: true });
+  return b;
+}
+function fitZone() {
+  const z = S.byId.get(S.sel); if (!z) return;
+  map.fitBounds(zoneBounds(z), { padding: pad(), maxZoom: 13.6, duration: REDUCED ? 0 : 1500, essential: true });
+}
+/* what the camera should frame right now (used when the 3D view is switched on or off) */
+function fitInfo() {
+  if (window.Modes && Modes.active()) return Modes.fitInfo();
+  const z = S.sel != null ? S.byId.get(S.sel) : null;
+  if (z) return { bounds: zoneBounds(z), padding: pad(), maxZoom: 13.6 };
+  const b = new maplibregl.LngLatBounds(), q = (a, p) => a.slice().sort((x, y) => x - y)[Math.floor(p * (a.length - 1))];
+  const pts = S.pilot ? S.pilotIds.map((id) => S.byId.get(id)) : S.zones, e = S.pilot ? 0 : 0.04, lo = pts.map((p) => p.lon), la = pts.map((p) => p.lat);
+  b.extend([q(lo, e), q(la, e)]); b.extend([q(lo, 1 - e), q(la, 1 - e)]);
+  return { bounds: b, padding: isMobile() ? { top: 260, bottom: 150, left: 30, right: 30 } : { top: 110, bottom: 170, left: 400, right: 200 }, maxZoom: 12.4 };
 }
 
 // ---------- pilot ----------
@@ -603,10 +616,10 @@ function heatCard(z) {
   const h = window.Modes ? Modes.heatOf(z.id) : null; if (!h) return '';
   const m = Modes.lay.heatData.meta, [l10, l50, l90] = m.lst_p10_p50_p90, pos = Math.max(0, Math.min(100, ((h.lst - m.lo_c) / (m.hi_c - m.lo_c)) * 100)), med = ((l50 - m.lo_c) / (m.hi_c - m.lo_c)) * 100;
   const grad = 'linear-gradient(90deg,' + m.stops.map((c) => `rgb(${c.join(',')})`).join(',') + ')';
-  return `<div class="sec"><h3>Heat on the walk alternative <small>summer, surface temperature</small></h3>
-    <div class="stats heat3"><div class="stat"><span>Surface on the walk</span><b>${h.lst.toFixed(1)} °C</b><small>all hubs ${l10}–${l90}</small></div>
+  return `<div class="sec"><h3>Heat on the walk <small>Landsat, summer</small></h3>
+    <div class="stats heat3"><div class="stat"><span>Surface temp.</span><b>${h.lst.toFixed(1)} °C</b><small>all hubs ${l10}–${l90}</small></div>
       <div class="stat"><span>In direct sun</span><b>${h.sun.toFixed(0)} min</b><small>of a ${h.walk.toFixed(0)} min walk, 15:00</small></div>
-      <div class="stat"><span>Shaded share</span><b>${(h.shade * 100).toFixed(0)}%</b><small>buildings + trees</small></div></div>
+      <div class="stat"><span>Shaded</span><b>${(h.shade * 100).toFixed(0)}%</b><small>buildings + trees</small></div></div>
     <div class="hbar" role="img" aria-label="Mean surface temperature on this hub's egress walks: ${h.lst.toFixed(1)} degrees, network median ${l50}" style="background:${grad}"><i class="med" style="left:${med}%"></i><i class="me" style="left:${pos}%"></i></div>
     <div class="lg-scale"><span>${m.lo_c} °C</span><span>median hub ${l50}</span><span>${m.hi_c} °C</span></div>
     <p class="note">${h.q === 4 ? '<b>Hottest quarter of all candidate hubs.</b> ' : h.q === 1 ? 'Coolest quarter of all candidate hubs. ' : ''}Flow-weighted over this hub's 1.5–3 km destination cells. Landsat land-surface temperature (summer median 2021–25, about 10:30): roofs, asphalt and soil, not air or felt temperature; ±2 °C. Hubs differ by only ${(l90 - l10).toFixed(1)} °C (10th–90th percentile), so heat is not in the profit model; see Evidence.</p></div>`;
