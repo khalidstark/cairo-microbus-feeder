@@ -1,0 +1,2 @@
+# analysis_v2 (run from repo root with .venv)
+Order: `04_revealed_egress.py` -> `02_counterfactual.py` (about 50 min; RAPTOR over 13.7 k trips) + `03_tomtom_car.py` (cached TomTom calls) -> `05_price_of_fast_access.py`, `05b_tuktuk_vs_ebike.py` -> `06_montecarlo_v2.py revealed|wage [units]` -> `07a_conformal_demand.py`, `07b_conformal_hubs.py` -> `08_milp_v2.py` -> `09_units_demand.py` (needs `_shared_data/population/READY`). `od_validation/` holds the length-band, CPC/OD-CPF/hurdle, temporal and spatial-regime checks. Heat hook: see docs/OR_MODEL.md section 6.
