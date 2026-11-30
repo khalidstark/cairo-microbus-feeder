@@ -12,6 +12,13 @@ out = dict(n_candidates=ht["n_hubs"], w_prior=0.08, paid_egress_share=eg["paid_e
                      walk_p50=A["walk_min"]["p50"], sun_p50=A["sun_min"]["p50"], shade_p50=A["shade"]["p50"], n_viable=ht["n_viable"], viable_hot=ht["viable_in_hottest_quartile"],
                      viable_cool=ht["viable_in_coolest_quartile"], spearman=ht["spearman_E_vs_profit"], base=pick(S["base"]), b1=pick(S["B1_relative"]["eta_1.0"]),
                      b2=pick(S["B2_absolute_summer_daytime"]["theta_0.5"]), b2y=pick(S["B2_annual_blend_weight_1_6"]["theta_0.5"])))
+import pandas as _pd
+_R = _pd.read_csv(O + "mc_v2_revealed_draws.csv")
+out["mc"] = dict(N=rv["N"], profit_month_p5_p50_p95=[round(v) for v in rv["profit_month_p5_p50_p95"]], prob_portfolio_profit_positive=round(rv["prob_portfolio_profit_positive"], 3),
+                 prob_if_w_le_8pct=round(float((_R[_R.d_w <= 0.08].profit_month > 0).mean()), 3), prob_if_w_ge_15pct=round(float((_R[_R.d_w >= 0.15].profit_month > 0).mean()), 3),
+                 spearman_with_profit={k: round(v, 3) for k, v in rv["spearman_with_profit"].items()}, hubs_prob_gt_50=rv["hubs_prob_gt_50"], hubs_prob_gt_80=rv["hubs_prob_gt_80"],
+                 base_vehicles=rv["base_vehicles_profitable"], base_capex=rv["base_capex_profitable"], base_rides=round(rv["base_rides_profitable"]))
+out["milp_sweep"] = [dict(budget=m["budget"], hubs=m["milp_hubs"], milp=round(m["milp_profit"]), greedy_demand=round(m["greedy_demand"]), greedy_throughput=round(m["greedy_throughput"]), random=round(m["random"])) for m in L("milp_v2.json")]
 json.dump(out, open("web/data/v2.json", "w"), indent=1); print(json.dumps(out, indent=1))
 
 # Per-zone v2 values for the Explore sliders (web/data/zones.json): demand from revealed paid-egress behaviour at w = 8%.

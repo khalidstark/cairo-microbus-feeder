@@ -55,5 +55,82 @@
    "top20_overlap": 0.8,
    "spearman_profit_rank": 0.9808297629222172
   }
- }
+ },
+ "mc": {
+  "N": 1500,
+  "profit_month_p5_p50_p95": [
+   -477780,
+   202829,
+   1035863
+  ],
+  "prob_portfolio_profit_positive": 0.748,
+  "prob_if_w_le_8pct": 0.648,
+  "prob_if_w_ge_15pct": 0.794,
+  "spearman_with_profit": {
+   "beta_mult": 0.16,
+   "load_factor": 0.011,
+   "turnover": 0.044,
+   "q_e": 0.004,
+   "q_a": 0.001,
+   "w": 0.396,
+   "capex": -0.216,
+   "life_m": 0.3,
+   "theft": -0.092,
+   "ops": -0.146,
+   "umax": 0.484,
+   "peak_share": 0.028,
+   "fare_mult": 0.411,
+   "zone_opex": -0.027,
+   "reb_per_ride": -0.233,
+   "elasticity": -0.045,
+   "eligible": 0.109
+  },
+  "hubs_prob_gt_50": 61,
+  "hubs_prob_gt_80": 1,
+  "base_vehicles": 381,
+  "base_capex": 11133900.0,
+  "base_rides": 2805
+ },
+ "milp_sweep": [
+  {
+   "budget": 2000000.0,
+   "hubs": 6,
+   "milp": 68609,
+   "greedy_demand": 64519,
+   "greedy_throughput": 49652,
+   "random": -122994
+  },
+  {
+   "budget": 5000000.0,
+   "hubs": 21,
+   "milp": 152537,
+   "greedy_demand": 144600,
+   "greedy_throughput": 110022,
+   "random": -298028
+  },
+  {
+   "budget": 10000000.0,
+   "hubs": 50,
+   "milp": 239520,
+   "greedy_demand": 236552,
+   "greedy_throughput": 125425,
+   "random": -596645
+  },
+  {
+   "budget": 20000000.0,
+   "hubs": 59,
+   "milp": 243352,
+   "greedy_demand": 21244,
+   "greedy_throughput": -110542,
+   "random": -1166038
+  },
+  {
+   "budget": 40000000.0,
+   "hubs": 59,
+   "milp": 243352,
+   "greedy_demand": -977004,
+   "greedy_throughput": -1140560,
+   "random": -2337584
+  }
+ ]
 }

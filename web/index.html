@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cairo Feeder Zones</title>
-<meta name="description" content="Microbus-to-micromobility feeder zones for Greater Cairo: where an e-bike or e-scooter hub pays off, and at what fare.">
+<meta name="description" content="Microbus-to-micromobility feeder zones for Greater Cairo: where an e-bike hub pays off, and at what fare.">
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0f14'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='%2334c8f6' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='4' fill='%23f0803c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -23,7 +23,7 @@
 <header id="brand" class="glass">
   <p class="eyebrow">Urban Mobility · Greater Cairo</p>
   <h1><em>Last-mile</em> feeder zones</h1>
-  <p class="sub">Microbus riders step off at an interchange and still face 1.5–3&nbsp;km. Where can an e-bike or scooter hub pay for itself, and at what fare?</p>
+  <p class="sub">Microbus riders step off at an interchange and still face 1.5–3&nbsp;km. Where can an e-bike hub pay for itself, and at what fare?</p>
 </header>
 
 <!-- Top-right actions -->
@@ -78,7 +78,8 @@
     <div class="ctl">
       <div class="ctl-top"><label for="rFare">Fare level</label><output id="oFare" for="rFare"></output></div>
       <input type="range" id="rFare" min="0.8" max="2.5" step="0.05" value="1">
-      <div class="chips"><button data-fare="1" class="chip">Today ×1.0</button><button data-fare="1.6" class="chip">Premium ×1.6</button></div>
+      <div class="chips"><button data-fare="1" class="chip">Base ×1.0</button><button data-fare="1.6" class="chip">Premium ×1.6</button></div>
+      <p class="hint">Base is about EGP 20 a ride: EGP 8 to unlock plus EGP 1.5 a minute, extrapolated from a 2022 Rabbit price list. Assumed; no current operator price was found.</p>
     </div>
     <div class="ctl">
       <div class="ctl-top"><label for="rCap">Riders won from tuktuk and taxi</label><output id="oCap" for="rCap"></output></div>
@@ -88,7 +89,7 @@
     <div class="ctl">
       <div class="ctl-top"><label for="rUmax">Utilisation cap</label><output id="oUmax" for="rUmax"></output></div>
       <input type="range" id="rUmax" min="4" max="12" step="0.5" value="8">
-      <p class="hint">Max rides per vehicle per day.</p>
+      <p class="hint">Max rides per vehicle per day. Assumed: 8. Published fleets report about 2 to 10.</p>
     </div>
     <div class="ctl">
       <div class="ctl-top"><label for="rLife">Vehicle life</label><output id="oLife" for="rLife"></output></div>

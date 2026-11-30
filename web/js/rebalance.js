@@ -21,7 +21,7 @@ function ci(k, key) { const c = k.kpis_ci && k.kpis_ci[key]; return c ? ` ± ${k
 function build() {
   const panel = document.createElement('aside'); panel.id = 'rebPanel'; panel.className = 'glass modepanel'; panel.setAttribute('aria-label', 'Rebalancing replay');
   panel.innerHTML = `<div class="mp-head"><div><p class="eyebrow">Rebalance mode</p><h2>A day of rebalancing</h2></div><span class="ms-badge" id="rbBadge">simulated</span></div>
-  <div class="mp-scroll"><p class="mp-lead">Replay one simulated day at the recommended hubs. Hubs fill or drain, vans move vehicles back. Same demand for every policy.</p>
+  <div class="mp-scroll"><p class="mp-lead">Replay one simulated day at the hubs that pay at the base assumptions (the same set as Explore). Hubs fill or drain, vans move vehicles back. Same demand for every policy.</p>
    <p class="disclaimer" id="rbDisc"></p>
    <div class="ctl"><div class="ctl-top"><label>Scenario</label></div><div class="seg" id="rbScn" role="group" aria-label="Scenario"></div></div>
    <div class="ctl"><div class="ctl-top"><label>Policy</label><output id="rbPolHint"></output></div><div class="pol-list" id="rbPol"></div></div>
@@ -34,7 +34,7 @@ function build() {
    <div class="speed" role="group" aria-label="Speed"><button data-sp="1" aria-pressed="true">1×</button><button data-sp="3" aria-pressed="false">3×</button><button data-sp="8" aria-pressed="false">8×</button></div>`;
   document.body.appendChild(bar);
   $('rbScn').innerHTML = Object.keys(st.data.scenarios).map((k) => `<button class="chip${k === st.scn ? ' on' : ''}" data-s="${k}">${SCN[k] || k}</button>`).join('');
-  $('rbDisc').innerHTML = '<b>Simulated demand.</b> ' + Cx().esc((st.data.meta && st.data.meta.disclaimer) || 'No Cairo trip records exist. Demand comes from our gravity model, calibrated to real TfC OD trip distances and time of day. Not observed rides.');
+  $('rbDisc').innerHTML = '<b>Simulated demand.</b> ' + Cx().esc((st.data.meta && st.data.meta.disclaimer) || 'No Cairo e-bike or scooter trip records exist. Demand comes from our demand model with an assumed share won and an assumed commuter peak. Not observed rides.');
   $('rbLegend').innerHTML = '<div class="lg3"><i class="sw" style="background:rgb(52,200,246)"></i><span><b>Hub fill</b>: cyan balanced, orange nearly empty, violet nearly full</span></div><div class="lg3"><i class="sw" style="background:rgb(255,70,70)"></i><span><b>Red pulse</b>: trips lost in that hour (no vehicle)</span></div><div class="lg3"><i class="sw" style="background:rgb(255,210,63)"></i><span><b>Gold arcs</b>: vans relocating vehicles (in 3D, column height = vehicles at the hub)</span></div>';
   $('rbScn').addEventListener('click', (e) => { const b = e.target.closest('[data-s]'); if (!b) return; st.scn = b.dataset.s; $('rbScn').querySelectorAll('.chip').forEach((c) => c.classList.toggle('on', c === b)); refresh(); });
   $('rbPlay').addEventListener('click', () => play(!st.playing));

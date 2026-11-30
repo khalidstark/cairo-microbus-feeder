@@ -547,7 +547,7 @@ function pickPair(z) {
 }
 function modeCard(z) {
   const e = z._e, pr = pickPair(z);
-  if (!pr) return `<p class="note">No TomTom sample within 8 km. Modelled values only: scooter ${e.rideMin.toFixed(0)} min for ${z.ride_km} km.</p>`;
+  if (!pr) return `<p class="note">No TomTom sample within 8 km. Modelled values only: e-bike ${e.rideMin.toFixed(0)} min for ${z.ride_km} km.</p>`;
   const r = pr.r;
   const walk = r.walk_s / 60, car = r.car_peak_s / 60, carOff = r.car_off_s / 60;
   const scRide = (r.walk_km / 15) * 60 + 1;
@@ -555,16 +555,16 @@ function modeCard(z) {
   const mb = 8 + car;
   const rows = [
     { n: 'Walk', m: walk, real: true, cost: 'EGP 0', sub: r.walk_km.toFixed(1) + ' km, TomTom pedestrian' },
-    { n: 'Feeder scooter', m: scRide, real: false, cost: 'EGP ' + scFare.toFixed(0), sub: '15 km/h + 1 min unlock, on ' + r.walk_km.toFixed(1) + ' km' },
-    { n: 'Car, peak', m: car, real: true, cost: 'EGP ' + (12 + 6 * r.car_km).toFixed(0), sub: r.car_km.toFixed(1) + ' km, Mon 08:00 TomTom · off-peak ' + carOff.toFixed(0) + ' min', costAssumed: true },
+    { n: 'Feeder e-bike', m: scRide, real: false, cost: 'EGP ' + scFare.toFixed(0), sub: '15 km/h + 1 min unlock, on ' + r.walk_km.toFixed(1) + ' km' },
+    { n: 'Taxi, peak', m: car, real: true, cost: 'EGP ' + (15 + 4 * Math.max(0, r.car_km - 1)).toFixed(0), sub: r.car_km.toFixed(1) + ' km, Mon 08:00 TomTom · off-peak ' + carOff.toFixed(0) + ' min', costNote: ' (meter tariff, Mar 2026; no waiting charge)' },
     { n: 'Microbus', m: mb, real: false, cost: 'EGP ~10', sub: '8 min wait + road time at peak' }
   ];
   const best = Math.min(...rows.map((x) => x.m)), mx = Math.max(...rows.map((x) => x.m));
   const tb = rows.map((x) => `<tr><td>${x.n}<span class="tag ${x.real ? 'real' : 'assm'}">${x.real ? 'TomTom' : 'assumed'}</span></td>
     <td><div class="bar ${x.m === best ? 'best' : x.real ? 'real' : ''}" style="width:${Math.max(4, (x.m / mx) * 100)}%"></div></td>
-    <td class="v"><b>${x.m.toFixed(0)} min</b><small>${x.cost}${x.costAssumed ? ' (assumed)' : ''}</small></td></tr>`).join('');
+    <td class="v"><b>${x.m.toFixed(0)} min</b><small>${x.cost}${x.costNote || (x.real ? '' : ' (assumed)')}</small></td></tr>`).join('');
   return `<table class="modes" aria-label="Mode comparison">${tb}</table>
-    <p class="note">Pair: ${esc(pr.r.x_name)} to a cell ${r.euclid_dn_km.toFixed(1)} km away. ${rows.map((x) => '').join('')}Times tagged TomTom are real routing results; the other rows and every EGP figure are our assumptions. ${esc(pr.note)}</p>`;
+    <p class="note">Pair: ${esc(pr.r.x_name)} to a cell ${r.euclid_dn_km.toFixed(1)} km away. ${rows.map((x) => '').join('')}Times tagged TomTom are routing results (predicted traffic). The taxi cost is the official white-taxi meter tariff of March 2026 (EGP 15 including the first km, then EGP 4 per km; waiting excluded; ride-hailing apps were quoted about 2 to 3 times higher). The e-bike and microbus rows and their EGP figures are our assumptions. ${esc(pr.note)}</p>`;
 }
 function hourlySvg(z) {
   const h = z.hourly, mx = Math.max(...h, 1), W = 300, H = 46;
@@ -604,7 +604,7 @@ function breakevenSvg(z) {
   </svg>`;
 }
 function mcBar() {
-  const mc = S.kpis.mc, [p5, p50, p95] = mc.profit_month_p5_p50_p95, W = 320, lo = Math.min(p5, 0) * 1.05, hi = p95 * 1.05;
+  const mc = S.v2.mc, [p5, p50, p95] = mc.profit_month_p5_p50_p95, W = 320, lo = Math.min(p5, 0) * 1.05, hi = p95 * 1.05;
   const X = (v) => 6 + ((v - lo) / (hi - lo)) * (W - 12);
   return `<svg class="chart" viewBox="0 0 ${W} 54" role="img" aria-label="Portfolio monthly profit, 5th to 95th percentile ${fmtK(p5)} to ${fmtK(p95)} EGP, median ${fmtK(p50)}">
     <rect x="6" y="16" width="${W - 12}" height="10" rx="5" fill="var(--chip)"/>
@@ -646,8 +646,8 @@ function renderDetail(reset) {
       <div class="stat"><span>Rides/veh/day</span><b style="color:${e.delivered >= e.needed ? 'var(--gain)' : 'var(--loss)'}">${e.delivered.toFixed(1)}</b><small>needs ${isFinite(e.needed) ? e.needed.toFixed(1) : 'n/a'}</small></div>
       <div class="stat"><span>Capex</span><b>${(e.capex / 1e6).toFixed(2)}M</b><small>EGP</small></div>
     </div>
-    <div class="sec"><h3>Probability of profit <small>Monte-Carlo, base ranges</small></h3>
-      <div class="pb-row"><span>Share of ${nf0.format(S.kpis.mc.N)} draws with profit &gt; 0</span><b>${(pp * 100).toFixed(0)}%</b></div>
+    <div class="sec"><h3>Probability of profit <small>Monte-Carlo, same demand model</small></h3>
+      <div class="pb-row"><span>Share of ${nf0.format(S.v2.mc.N)} draws with profit &gt; 0</span><b>${(pp * 100).toFixed(0)}%</b></div>
       <div class="probbar" role="img" aria-label="${(pp * 100).toFixed(0)} percent probability of profit"><i style="width:${pp * 100}%"></i></div></div>
     <div class="sec"><h3>Where riders go next <small>${(S.arcs[z.id] || []).length} destination cells</small></h3>
       <p class="note" style="margin:0">Arcs show the top onward cells, width by share of this interchange's in-band flow. Dashed rings mark 1.5 km and 3 km; the gold disc is the proposed ~60 m geofenced hub zone.</p></div>
@@ -655,8 +655,8 @@ function renderDetail(reset) {
     ${heatCard(z)}
     <div class="sec"><h3>Break-even <small>profit vs fare level</small></h3>${breakevenSvg(z)}
       <p class="note" id="beNote">Blue above zero, orange below. Other sliders held at current settings.</p></div>
-    <div class="sec"><h3>Uncertainty <small>top-20 portfolio, kpis.mc</small></h3>${mcBar()}
-      <p class="note">P(portfolio profit &gt; 0) = ${(S.kpis.mc.prob_portfolio_profit_positive * 100).toFixed(0)}% overall; ${(S.kpis.mc.prob_if_fare_mult_le_1 * 100).toFixed(0)}% when fare ≤ ×1, ${(S.kpis.mc.prob_if_fare_mult_ge_1p5 * 100).toFixed(0)}% when ≥ ×1.5.</p></div>
+    <div class="sec"><h3>Uncertainty <small>top-20 portfolio, same demand model</small></h3>${mcBar()}
+      <p class="note">P(portfolio profit &gt; 0) = ${(S.v2.mc.prob_portfolio_profit_positive * 100).toFixed(0)}% overall; ${(S.v2.mc.prob_if_w_le_8pct * 100).toFixed(0)}% in draws where the share won is 8% or less, ${(S.v2.mc.prob_if_w_ge_15pct * 100).toFixed(0)}% where it is 15% or more. The share won is assumed, not measured.</p></div>
     <div class="sec"><h3>Hourly alighting <small>relative proxy</small></h3>${hourlySvg(z)}
       <p class="note">Flat across service hours: no hourly OD source, so we do not claim a peak shape.</p></div>`;
   body.scrollTop = scroll;
@@ -679,7 +679,7 @@ function v2Note() {
     <div class="big-nums"><div class="bn"><b style="color:var(--gain)">${v.revealed.n_profitable} / ${v.n_candidates}</b><span>pay if the e-bike wins ${(v.w_prior * 100).toFixed(0)}% of today's paid-egress riders</span></div>
     <div class="bn"><b style="color:var(--loss)">${v.wage.n_profitable} / ${v.n_candidates}</b><span>pay under wage-based willingness to pay</span></div>
     <div class="bn"><b>${(v.w_star_best * 100).toFixed(1)}%</b><span>break-even share at the best hub (median ${(v.w_star_top20_median * 100).toFixed(1)}% over the top 20)</span></div></div>
-    <p>The Explore sliders use this model: demand comes from behaviour observed in the TfC survey, and the slider sets the share of those riders the feeder wins. The earlier flat 5% capture model gave ${S.kpis.hub.base_all_x.n_profitable} of ${v.n_candidates}; the Plan and Rebalance tabs still run on it. Observed: ${(v.paid_egress_share * 100).toFixed(1)}% of microbus trips already end with a paid motorised leg. 20-hub portfolio profit: EGP ${v.revealed.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')} per month (p5 / p50 / p95), P(profit) ${(v.revealed.prob_profit * 100).toFixed(0)}%; under wage-based willingness to pay ${v.wage.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')}, P(profit) ${(v.wage.prob_profit * 100).toFixed(0)}%.</p></section>`;
+    <p>The Explore sliders use this model: demand comes from behaviour observed in the TfC survey, and the slider sets the share of those riders the feeder wins. The Plan and Rebalance tabs use the same model. An earlier flat 5% capture model gave ${S.kpis.hub.base_all_x.n_profitable} of ${v.n_candidates}; it is kept only in the two reference tables below. Observed: ${(v.paid_egress_share * 100).toFixed(1)}% of microbus trips already end with a paid motorised leg. 20-hub portfolio profit: EGP ${v.revealed.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')} per month (p5 / p50 / p95), P(profit) ${(v.revealed.prob_profit * 100).toFixed(0)}%; under wage-based willingness to pay ${v.wage.portfolio_p5_p50_p95.map((x) => fmtK(x)).join(' / ')}, P(profit) ${(v.wage.prob_profit * 100).toFixed(0)}%.</p></section>`;
 }
 function heatEvidence() {
   const h = S.v2 && S.v2.heat; if (!h) return '';
@@ -695,7 +695,7 @@ function heatEvidence() {
     <p style="margin-top:8px">The shifts are smaller than the ranking uncertainty already reported (no hub is confidently in the top 20). Shade at the hub and on the first 300 m is the practical lever, not rerouting.</p></section>`;
 }
 function buildEvidence() {
-  const k = S.kpis, c = k.calibration, ab = k.hub_premium.ablation, mc = k.mc;
+  const k = S.kpis, c = k.calibration, ab = k.hub_premium.ablation, mc = S.v2.mc;
   const bands = c.empirical_length_bands;
   const maxB = Math.max(...Object.values(bands));
   const bandRows = Object.entries(bands).map(([lab, v]) => `<div class="spear"><span>${lab.replace(/[()\]]/g, '').replace(', ', '–')} km</span><i class="${lab.startsWith('(1.5') ? 'top' : ''}" style="width:${(v / maxB) * 100}%"></i><span>${(v * 100).toFixed(0)}%</span></div>`).join('');
@@ -704,22 +704,11 @@ function buildEvidence() {
     const cls = i === 0 ? 'hl' : n.startsWith('no_cal') ? 'bad' : '';
     return `<tr class="${cls}"><td>${label}</td><td>${nf0.format(Math.round(a.total_rides_day))}</td><td>${(a.total_rides_day / ab.calibrated_beta_jobs_pop_poi.total_rides_day).toFixed(2)}×</td><td>${a.n_profitable}</td><td>${(a.top20_overlap * 100).toFixed(0)}%</td></tr>`;
   }).join('');
-  const sw = k.hub_premium.sweep.map((s) => `<tr><td>${(s.budget / 1e6).toFixed(0)}M</td><td>${s.milp_zones}</td><td>${fmtK(s.milp_profit_month)}</td><td>${fmtK(s.greedy_demand)}</td><td>${fmtK(s.greedy_throughput)}</td><td>${fmtK(s.random)}</td></tr>`).join('');
-  const heatKeys = Object.entries(mc.prob_by_capture_fare);
-  const caps = [...new Set(heatKeys.map(([n]) => n.split(' | ')[0]))], fares = [...new Set(heatKeys.map(([n]) => n.split(' | ')[1]))];
-  const hv = (cap, fa) => mc.prob_by_capture_fare[cap + ' | ' + fa];
-  const heatCell = (v) => `<div style="background:color-mix(in srgb, var(--gain) ${Math.round(v * 80)}%, var(--chip));color:${v > .55 ? '#04121b' : 'var(--text)'}">${(v * 100).toFixed(0)}%</div>`;
-  const heat = `<div class="heat"><div class="h"></div>${fares.map((f) => `<div class="h">${f.replace('fare x', '×').replace(/[()\]]/g, '').replace(', ', '–')}</div>`).join('')}` +
-    caps.map((cp) => `<div class="r">${cp.replace('capture ', '').replace(/[()\]]/g, '').replace(', ', '–')}</div>${fares.map((f) => heatCell(hv(cp, f))).join('')}`).join('') + '</div>';
+  const sw = S.v2.milp_sweep.map((s) => `<tr><td>${(s.budget / 1e6).toFixed(0)}M</td><td>${s.hubs}</td><td>${fmtK(s.milp)}</td><td>${fmtK(s.greedy_demand)}</td><td>${fmtK(s.greedy_throughput)}</td><td>${fmtK(s.random)}</td></tr>`).join('');
   const sp = Object.entries(mc.spearman_with_profit).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
   const spRows = sp.map(([n, v], i) => `<div class="spear"><span>${n.replace(/_/g, ' ')}</span><i class="${i === 0 ? 'top' : ''}" style="width:${Math.abs(v) * 100}%"></i><span>${v.toFixed(2)}</span></div>`).join('');
   const base = k.hub.base_all_x, prem = k.hub_premium.base_all_x;
   $('evBody').innerHTML = `
-    <section><h3>The honest headline</h3>
-      <div class="big-nums"><div class="bn"><b style="color:var(--loss)">${base.n_profitable} / ${base.n_candidates}</b><span>profitable at today's fare (~EGP 20)</span></div>
-      <div class="bn"><b style="color:var(--gain)">${prem.n_profitable} / ${prem.n_candidates}</b><span>profitable at ×1.6 (~EGP 32)</span></div>
-      <div class="bn"><b>${mc.spearman_with_profit.fare_mult.toFixed(2)}</b><span>Spearman: fare vs profit, the dominant driver</span></div></div>
-      <p>Profitable at base: ${base.n_profitable} of ${base.n_candidates}; at ×1.6: ${prem.n_profitable}. The story is <b>where, and at what price or partnership</b> a feeder zone works. At ×1.6, ${prem.n_profitable} interchanges clear break-even with ${nf0.format(prem.vehicles_profitable)} vehicles and EGP ${(prem.capex_profitable / 1e6).toFixed(1)}M capex. The map shows the top ${S.zones.length} by modelled demand.</p></section>
     ${v2Note()}${heatEvidence()}
     <section><h3>Demand model: calibrated on real trips</h3>
       <div class="big-nums"><div class="bn"><b>${nf0.format(c.n_trips)}</b><span>Transport for Cairo OD survey trips</span></div>
@@ -727,20 +716,20 @@ function buildEvidence() {
       <div class="bn"><b>${c.cv.mix.cv_nll_per_trip.toFixed(2)}</b><span>spatial-CV NLL per trip vs ${c.cv.null_uniform_nll_per_trip.toFixed(2)} for a uniform null</span></div></div>
       <p>Gravity model with exponential distance decay, attraction from jobs, population and POI mix. Median observed trip ${c.median_km.toFixed(1)} km, mean ${c.mean_km.toFixed(1)} km. Share of surveyed trips by length:</p>${bandRows}
       <p style="margin-top:8px">${(bands['(1.5, 3.0]'] * 100).toFixed(0)}% of real trips fall in the 1.5–3 km band this project targets.</p></section>
-    <section><h3>Ablation: why calibration matters</h3>
+    <section><h3>Ablation: why calibration matters <small>first demand model, flat capture, fare ×1.6; kept for reference</small></h3>
       <table class="tbl"><tr><th>Scenario (fare ×1.6)</th><th>rides/day</th><th>vs calib.</th><th>viable</th><th>top-20 overlap</th></tr>${abRows}</table>
       <p style="margin-top:8px">Skipping the OD calibration overstates demand by up to <b>${(Math.max(...Object.values(ab).map((a) => a.total_rides_day)) / ab.calibrated_beta_jobs_pop_poi.total_rides_day).toFixed(1)}×</b> and changes which zones rank at the top (top-20 overlap as low as ${(Math.min(...Object.values(ab).map((a) => a.top20_overlap)) * 100).toFixed(0)}%). Fits to data, not defaults, drive the ranking.</p></section>
     <section><h3>Portfolio selection under a capex budget</h3>
       <table class="tbl"><tr><th>Budget EGP</th><th>zones</th><th>MILP /mo</th><th>greedy demand</th><th>greedy thru.</th><th>random</th></tr>${sw}</table>
       <p style="margin-top:8px">Exact MILP versus greedy and random baselines at each capex budget; MILP is the reference optimum.</p></section>
     <section><h3>Uncertainty</h3>
-      <p>Probability a zone is profitable, Monte-Carlo (N = ${nf0.format(mc.N)}), by capture rate and fare level:</p>${heat}
+      <p>Monte-Carlo on the same demand model as the map (N = ${nf0.format(mc.N)} draws over 17 inputs). Top-20 portfolio profit: EGP ${mc.profit_month_p5_p50_p95.map((x) => fmtK(x)).join(' / ')} per month (5th / 50th / 95th percentile); P(profit &gt; 0) = ${(mc.prob_portfolio_profit_positive * 100).toFixed(0)}%.</p>
       <p style="margin-top:12px">Rank correlation of each input with profit (top 6):</p>${spRows}
-      <p style="margin-top:8px">${mc.zones_with_prob_gt_50pct} zones exceed 50% probability of profit; ${mc.zones_with_prob_gt_80pct} exceed 80%. Treat every EGP figure as a range, not a point.</p></section>
+      <p style="margin-top:8px">${mc.hubs_prob_gt_50} hubs exceed 50% probability of profit; ${mc.hubs_prob_gt_80} exceed 80%. Treat every EGP figure as a range, not a point.</p></section>
     <section><h3>Verified vs assumed</h3><div class="legend3">
       <div class="lg3"><i class="sw real"></i><div><b>Measured</b> TfC survey trips and route network; TomTom walking and driving times (Mon 08:00 predicted peak, 14:00 off-peak); OpenStreetMap geometry.</div></div>
       <div class="lg3"><i class="sw model"></i><div><b>Modelled</b> interchange alighting proxy, onward band flow, destination cells, rides per day, Erlang-B fleets, Monte-Carlo ranges.</div></div>
-      <div class="lg3"><i class="sw assm"></i><div><b>Assumed</b> fares, unit costs (capex EGP 26,900, 10% theft/yr, 24-month life, 3% payment fee), 15 km/h scooter speed, the feeder winning 8% of today's paid last-leg riders (elastic with fare), microbus wait, taxi prices. Tagged on every comparison.</div></div></div></section>
+      <div class="lg3"><i class="sw assm"></i><div><b>Assumed</b> feeder fare (a 2022 Rabbit price list, extrapolated), unit costs (capex EGP 26,900, 10% theft/yr, 24-month life, 3% payment fee), utilisation cap of 8 rides per vehicle per day, 12% of rides in the peak hour, 15 km/h e-bike speed, the feeder winning 8% of today's paid last-leg riders (elastic with fare), tuktuk fare, microbus wait and fare. <b>Simulated</b> every ride in the Rebalance tab: there are no Cairo e-bike or scooter trip records. Sourced, not assumed: the taxi meter tariff (Cairo governorate, March 2026).</div></div></div></section>
     <section><h3>Sources and attribution</h3><div class="attrib">Data: Transport for Cairo (CC BY / CC BY-NC), OpenStreetMap contributors, WorldPop, TomTom. Basemap: &copy; OpenStreetMap contributors &copy; CARTO. The app calls no APIs at run time beyond map tiles, fonts and CDN scripts; all analysis is precomputed in <code>data/</code>.</div></section>`;
 }
 let lastFocus = null;

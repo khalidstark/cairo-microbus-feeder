@@ -150,14 +150,23 @@
  "taxi_vs_transit": {
   "taxi_faster_share": 0.9739018824871648,
   "median_dT": 39.77132484601218,
-  "lambda_median_egp_per_min": 0.7738645121642731,
+  "lambda_median_egp_per_min": 0.9293021697369607,
   "lambda_q25_q75": [
-   0.4978816283447277,
-   1.3658654745214862
+   0.605557784321,
+   1.6329854983252936
   ],
-  "wtp_share_vot50": 0.019680547632629778
+  "wtp_share_vot50": 0.011409013120365089
  },
- "observed_taxi_takers_lambda_egp_per_min_median": 0.6631541474168242,
+ "observed_taxi_takers_lambda_egp_per_min_median": 0.8181378675539346,
  "n_observed_taxi_takers": 365,
- "observed_taxi_takers_vot_median_egp_per_min": 0.24390243902439027
+ "observed_taxi_takers_vot_median_egp_per_min": 0.24390243902439027,
+ "taxi_fare_source": "White-taxi meter, Cairo tariff of March 2026: 15 EGP incl. first km + 4 EGP/km (Masrawy 2026-11-03); waiting excluded (lower bound)",
+ "ridehail_x1.9": {
+  "taxi_vs_transit_lambda_median": 2.060400883746353,
+  "observed_takers_lambda_median": 1.869522675199767
+ },
+ "ridehail_x2.8": {
+  "taxi_vs_transit_lambda_median": 3.1909428952501218,
+  "observed_takers_lambda_median": 2.8956026094468204
+ }
 }

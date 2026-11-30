@@ -11,7 +11,11 @@ out["tomtom"] = dict(n=len(tt), circ_median=float(tt.circ.median()), kmh_by_dep=
 CAR_KMH = tt.groupby("dep").kmh.median().to_dict(); CIRC_CAR = float(tt.circ.median())
 dep = np.where(D.hour < 11, "08:00", np.where(D.hour >= 15, "17:30", "13:00"))
 car_km = D.km * CIRC_CAR; D["car_min"] = car_km / pd.Series(dep).map(CAR_KMH).values * 60 + 4.0       # +4 min hail/park/walk (ASSUMED)
-D["taxi_fare"] = np.maximum(12.0, 7.25 + 2.7 * car_km + 0.4 * D.car_min)                           # UberX Cairo card (undated); GoByTaxi 2025: 10+3.5/km
+# White-taxi meter, Cairo governorate tariff of March 2026: EGP 15 flag-fall including the first km, EGP 4 per further km
+# (reported by Masrawy, 3 Nov 2026, https://www.masrawy.com/news/news_economy/details/2026/11/3/3072996/). Waiting charges are not in the
+# source and are left out, so this is a lower bound; the same article quotes ride-hailing apps at EGP 74-110 for a ~7 km trip (meter: 39),
+# i.e. about 1.9-2.8x the meter, reported below as a sensitivity. (Was: the 2019 UberX card 7.25 + 2.7/km + 0.4/min, unscaled.)
+D["taxi_fare"] = 15.0 + 4.0 * np.maximum(0.0, car_km - 1.0)
 D["tuk_min"] = D.km * 1.32 / 18 * 60 + 3.0; D["tuk_fare"] = 5.0 + 3.0 * D.km * 1.32                  # tuktuk fare ASSUMED (no Cairo source found)
 def ebike_fare(km): return (8 + 1.5 * (km / 15 * 60 + 1)) * 0.85
 # ---- trip counterfactual (transit users)
@@ -62,4 +66,9 @@ car_modes["dT"] = car_modes.tr3_min - car_modes.car_min; car_modes["dC"] = car_m
 cm = car_modes[(car_modes.dT >= 1) & (car_modes.dC > 0)]; cm = cm.assign(lam=cm.dC / cm.dT)
 res["observed_taxi_takers_lambda_egp_per_min_median"] = float(cm.lam.median()); res["n_observed_taxi_takers"] = int(len(car_modes))
 res["observed_taxi_takers_vot_median_egp_per_min"] = float(vot_min(1.0).loc[cm.index].median())
+res["taxi_fare_source"] = "White-taxi meter, Cairo tariff of March 2026: 15 EGP incl. first km + 4 EGP/km (Masrawy 2026-11-03); waiting excluded (lower bound)"
+for mult in (1.9, 2.8):   # ride-hailing quotes in the same article: 74-110 EGP for a ~7 km trip vs 39 on the meter
+    c2 = C.assign(dC=C.taxi_fare * mult - C.tr3_fare); c2 = c2[(c2.dT >= 1) & (c2.dC > 0)]
+    k2 = car_modes.assign(dC=car_modes.taxi_fare * mult - car_modes.tr3_fare); k2 = k2[(k2.dT >= 1) & (k2.dC > 0)]
+    res[f"ridehail_x{mult}"] = dict(taxi_vs_transit_lambda_median=float((c2.dC / c2.dT).median()), observed_takers_lambda_median=float((k2.dC / k2.dT).median()))
 out.update(res); json.dump(out, open("analysis_v2/out/price_of_fast_access.json", "w"), indent=1, default=float); print(json.dumps(out, indent=1, default=float))
