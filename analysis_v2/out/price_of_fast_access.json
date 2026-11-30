@@ -1,0 +1,163 @@
+{
+ "tomtom": {
+  "n": 450,
+  "circ_median": 1.4662738316699775,
+  "kmh_by_dep": {
+   "08:00": 28.629706651068147,
+   "13:00": 28.900411235997943,
+   "17:30": 25.542623784592372
+  }
+ },
+ "n_transit_trips": 7012,
+ "transit_K1": {
+  "feasible_share": 0.7578125,
+  "transfer_share": 0.813826561552456,
+  "median_min": 77.69420438292303,
+  "median_access_m": 218.47394970562476,
+  "median_walk_m": 692.3369644515085,
+  "median_fare": 16.5
+ },
+ "transit_K3": {
+  "feasible_share": 0.8056066176470589,
+  "transfer_share": 0.6119509412435824,
+  "median_min": 68.4449970512155,
+  "median_access_m": 220.15308984023147,
+  "median_walk_m": 742.6554842344547,
+  "median_fare": 14.0
+ },
+ "today": {
+  "median_min": 50.840542388211446,
+  "walk_whole_way_share": 0.06346263548203081,
+  "median_walk_min": 120.38590295540422
+ },
+ "ebike_by_hubset_K": {
+  "H51_K1": {
+   "trips_with_hub_option": 0.7648317170564746,
+   "ebike_faster_ge1min": 0.16528807758128922,
+   "ebike_faster_ge5min": 0.07515687393040502,
+   "median_dT_min_if_faster": 4.483886557127512
+  },
+  "H51_K3": {
+   "trips_with_hub_option": 0.7648317170564746,
+   "ebike_faster_ge1min": 0.2002281802624073,
+   "ebike_faster_ge5min": 0.09498003422703936,
+   "median_dT_min_if_faster": 4.722322371953304
+  },
+  "H51_K99": {
+   "trips_with_hub_option": 0.7648317170564746,
+   "ebike_faster_ge1min": 0.30561893896177983,
+   "ebike_faster_ge5min": 0.18938961779806046,
+   "median_dT_min_if_faster": 6.505890791930263
+  },
+  "H200_K1": {
+   "trips_with_hub_option": 0.9222760981175129,
+   "ebike_faster_ge1min": 0.2557045065601825,
+   "ebike_faster_ge5min": 0.08956075299486595,
+   "median_dT_min_if_faster": 3.688605429413414
+  },
+  "H200_K3": {
+   "trips_with_hub_option": 0.9222760981175129,
+   "ebike_faster_ge1min": 0.33328579577866513,
+   "ebike_faster_ge5min": 0.13020536223616655,
+   "median_dT_min_if_faster": 4.0941787771552
+  },
+  "H200_K99": {
+   "trips_with_hub_option": 0.9222760981175129,
+   "ebike_faster_ge1min": 0.6082430119794637,
+   "ebike_faster_ge5min": 0.40116942384483745,
+   "median_dT_min_if_faster": 7.121198945864187
+  },
+  "HALL_K1": {
+   "trips_with_hub_option": 0.9965772960638904,
+   "ebike_faster_ge1min": 0.24700513405590416,
+   "ebike_faster_ge5min": 0.022247575584711923,
+   "median_dT_min_if_faster": 2.515214201854487
+  },
+  "HALL_K3": {
+   "trips_with_hub_option": 0.9965772960638904,
+   "ebike_faster_ge1min": 0.41642897889332575,
+   "ebike_faster_ge5min": 0.0791500285225328,
+   "median_dT_min_if_faster": 3.0806359073282366
+  },
+  "HALL_K99": {
+   "trips_with_hub_option": 0.9965772960638904,
+   "ebike_faster_ge1min": 0.8043354249857387,
+   "ebike_faster_ge5min": 0.5603251568739304,
+   "median_dT_min_if_faster": 7.654372436788801
+  }
+ },
+ "lambda_H51": {
+  "n": 2120,
+  "share_of_transit_trips": 0.30233884768967484,
+  "lambda_egp_per_min_quantiles": {
+   "0.1": 0.979,
+   "0.25": 1.483,
+   "0.5": 2.43,
+   "0.75": 4.384,
+   "0.9": 7.768
+  },
+  "median_dT": 6.510115209226235,
+  "lambda_egp_per_hour_median": 145.81973941642855,
+  "wtp_share_vot50": 0.0005704506560182544,
+  "wtp_share_vot100": 0.002139189960068454,
+  "wtp_share_among_eligible_vot50": 0.0018867924528301887,
+  "wtp_share_among_eligible_vot100": 0.007075471698113208,
+  "high_value_share": 0.05305191100969766
+ },
+ "lambda_H200": {
+  "n": 4223,
+  "share_of_transit_trips": 0.6022532800912721,
+  "lambda_egp_per_min_quantiles": {
+   "0.1": 0.939,
+   "0.25": 1.37,
+   "0.5": 2.156,
+   "0.75": 3.613,
+   "0.9": 6.3
+  },
+  "median_dT": 7.136345721193109,
+  "lambda_egp_per_hour_median": 129.38692908107728,
+  "wtp_share_vot50": 0.0012835139760410724,
+  "wtp_share_vot100": 0.005419281232173417,
+  "wtp_share_among_eligible_vot50": 0.002131186360407293,
+  "wtp_share_among_eligible_vot100": 0.008998342410608573,
+  "high_value_share": 0.10410724472333144
+ },
+ "lambda_HALL": {
+  "n": 5570,
+  "share_of_transit_trips": 0.7943525385054193,
+  "lambda_egp_per_min_quantiles": {
+   "0.1": 0.908,
+   "0.25": 1.264,
+   "0.5": 1.919,
+   "0.75": 3.055,
+   "0.9": 4.922
+  },
+  "median_dT": 7.676584300794698,
+  "lambda_egp_per_hour_median": 115.16008175712474,
+  "wtp_share_vot50": 0.0017113519680547634,
+  "wtp_share_vot100": 0.006560182544209926,
+  "wtp_share_among_eligible_vot50": 0.0021543985637342907,
+  "wtp_share_among_eligible_vot100": 0.008258527827648115,
+  "high_value_share": 0.14132915002852253
+ },
+ "vot_egp_per_hour_50pct_wage": {
+  "0.1": 2.4390243902439024,
+  "0.5": 7.317073170731708,
+  "0.9": 12.195121951219512,
+  "0.99": 21.951219512195124
+ },
+ "mean_wage_hr_answered": 14.555513030165965,
+ "taxi_vs_transit": {
+  "taxi_faster_share": 0.9739018824871648,
+  "median_dT": 39.77132484601218,
+  "lambda_median_egp_per_min": 0.7738645121642731,
+  "lambda_q25_q75": [
+   0.4978816283447277,
+   1.3658654745214862
+  ],
+  "wtp_share_vot50": 0.019680547632629778
+ },
+ "observed_taxi_takers_lambda_egp_per_min_median": 0.6631541474168242,
+ "n_observed_taxi_takers": 365,
+ "observed_taxi_takers_vot_median_egp_per_min": 0.24390243902439027
+}

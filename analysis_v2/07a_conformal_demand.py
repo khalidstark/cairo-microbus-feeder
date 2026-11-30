@@ -70,4 +70,16 @@ for alpha in (0.1, 0.2):
 # stratified by block size: error shrinks with expected count
 use["size"] = pd.qcut(use.yhat, 3, labels=["small", "mid", "large"]); res["score_median_by_size"] = {k: float(v) for k, v in use.groupby("size", observed=True).score.median().items()}
 res["q90_by_size"] = {k: float(v.score.quantile(.9)) for k, v in use.groupby("size", observed=True)}
+
+# size-stratified (Mondrian) conformal: hubs aggregate large catchments, so use the 'large' stratum (top third of expected counts)
+res["mondrian_large"] = {}
+for alpha in (0.1, 0.2):
+    cov = []; L = use[use["size"] == "large"]
+    for f in range(5):
+        c = L[L.bfold != f]; t = L[L.bfold == f]
+        if len(t) == 0 or len(c) < 5: continue
+        q = float(np.quantile(c.score, min(1, np.ceil((len(c) + 1) * (1 - alpha)) / len(c)))); cov.append(float((t.score <= q).mean()))
+    qa = float(np.quantile(L.score, min(1, np.ceil((len(L) + 1) * (1 - alpha)) / len(L))))
+    res["mondrian_large"][f"alpha{alpha}"] = dict(n=int(len(L)), heldout_cov_by_fold=cov, mean_cov=float(np.mean(cov)), q_log=qa, factor=float(np.exp(qa)))
+use.to_csv("analysis_v2/out/conformal_blocks.csv", index=False)
 json.dump(res, open("analysis_v2/out/conformal_demand.json", "w"), indent=1); print(json.dumps(res, indent=1))

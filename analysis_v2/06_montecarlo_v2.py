@@ -26,7 +26,7 @@ wage_share = pf["lambda_H200"]["wtp_share_vot50"]            # lower bound captu
 D = dict(beta_mult=np.exp(rng.uniform(np.log(0.7), np.log(3.0), N)), load_factor=rng.uniform(0.5, 0.9, N), turnover=rng.uniform(1.5, 2.5, N),
          q_e=np.clip(rng.normal(qe_m, 2 * (rev["paid_egress"]["ci95"][1] - rev["paid_egress"]["ci95"][0]) / 3.92, N), .03, None),
          q_a=np.clip(rng.normal(qa_m, 2 * (rev["paid_access"]["ci95"][1] - rev["paid_access"]["ci95"][0]) / 3.92, N), .005, None),
-         w=tri(0.03, 0.12, 0.40), capex=tri(18800, 26900, 43000), life_m=tri(9, 24, 48), theft=tri(0.03, 0.10, 0.40), ops=tri(450, 800, 1500), umax=tri(4.0, 8.0, 12.0),
+         w=tri(0.02, 0.08, 0.30), capex=tri(18800, 26900, 43000), life_m=tri(9, 24, 48), theft=tri(0.03, 0.10, 0.40), ops=tri(450, 800, 1500), umax=tri(4.0, 8.0, 12.0),
          peak_share=rng.uniform(0.09, 0.16, N), fare_mult=tri(0.8, 1.0, 1.6), zone_opex=tri(800, 1500, 3000), reb_per_ride=tri(0, 2, 6), elasticity=tri(0.5, 1.2, 2.0), eligible=rng.uniform(0.5, 1.0, N))
 def interp(bm):
     w = np.log(bm); k = int(np.clip(np.searchsorted(lm, w) - 1, 0, len(lm) - 2)); a = (w - lm[k]) / (lm[k+1] - lm[k])
@@ -41,7 +41,7 @@ def pdict(n=None, **kw):
     p.update(kw); return p
 # base case (all central values)
 lt0 = 1.0; band0 = Fm[:, 2]
-if SCEN == "revealed": r0 = rides_fn(band0, 1.0, qe_m, qa_m, 0.12, 0.75, 1.0, 1.2)
+if SCEN == "revealed": r0 = rides_fn(band0, 1.0, qe_m, qa_m, 0.08, 0.75, 1.0, 1.2)
 else: r0 = al * 0.75 * wage_share * np.clip(band0 / al / sbar, .25, 3) * (1 + ret) / 2
 p0 = pdict(); base = [econ.zone_econ(r, k_, p0) if r >= .5 else dict(profit_month=-1e9, vehicles=0, capex=0, rides_per_veh_day=0) for r, k_ in zip(r0, km)]
 Zb2 = Zb[["x", "name", "lon", "lat", "alight_day", "rank", "n_micro_routes", "metro_dist_m"]].copy(); Zb2["rides_day"] = r0; Zb2["ride_km"] = km
@@ -75,5 +75,5 @@ S = dict(scenario=SCEN, N=N, portfolio="top-20 hubs by base demand", profit_mont
 S["spearman_with_profit"] = {k: float(spearmanr(R["d_" + k], R.profit_month)[0]) for k in D}
 Zb2["prob_profit"] = (zprof > 0).mean(0); zp = np.where(zprof < -1e8, 0, zprof); Zb2["profit_p5"] = np.percentile(zp, 5, axis=0); Zb2["profit_p50"] = np.percentile(zp, 50, axis=0); Zb2["profit_p95"] = np.percentile(zp, 95, axis=0)
 S["hubs_prob_gt_50"] = int((Zb2.prob_profit > .5).sum()); S["hubs_prob_gt_80"] = int((Zb2.prob_profit > .8).sum())
-if SCEN == "revealed": S["w_star_quantiles_top20"] = {str(k): float(v) for k, v in Zb2[top20].w_star.quantile([.1, .5, .9]).items()}; S["w_star_best_hub"] = float(Zb2.w_star.min()); S["share_hubs_wstar_below_0p12"] = float((Zb2.w_star < 0.12).mean())
+if SCEN == "revealed": S["w_star_quantiles_top20"] = {str(k): float(v) for k, v in Zb2[top20].w_star.quantile([.1, .5, .9]).items()}; S["w_star_best_hub"] = float(Zb2.w_star.min()); S["share_hubs_wstar_below_0p08"] = float((Zb2.w_star < 0.08).mean())
 Zb2.to_csv(f"analysis_v2/out/hub_zones_v2_{SCEN}.csv", index=False); json.dump(S, open(f"analysis_v2/out/mc_v2_{SCEN}.json", "w"), indent=1); print(json.dumps(S, indent=1))

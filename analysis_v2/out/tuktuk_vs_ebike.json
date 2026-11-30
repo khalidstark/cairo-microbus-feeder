@@ -1,0 +1,17 @@
+{
+ "ebike": {
+  "median_lambda": 2.1318837548340044,
+  "median_fare": 20.674202356405743,
+  "median_dT": 7.121198945864187,
+  "share_faster": 0.6595020875212618
+ },
+ "tuktuk": {
+  "median_lambda": 1.0174242233576238,
+  "median_fare": 12.560195642425972,
+  "median_dT": 7.572791283679106,
+  "share_faster": 0.6754291015927014
+ },
+ "ebike_cheaper_per_minute_than_tuktuk_share": 0.0017009432503479202,
+ "ebike_faster_than_tuktuk_share": 0.3026132673573527,
+ "median_egress_km": 2.3421968566562046
+}

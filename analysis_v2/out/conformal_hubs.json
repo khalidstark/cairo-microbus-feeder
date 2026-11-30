@@ -1,0 +1,76 @@
+{
+ "alpha0.1": {
+  "demand_factor": 3.219835753299058,
+  "hubs_robustly_profitable_lower_gt0": 3,
+  "hubs_profitable_at_median": 59,
+  "hubs_possibly_profitable_upper_gt0": 305,
+  "top20_confidently_in_top20": 0,
+  "top20_not_separable": 20,
+  "hubs_confidently_outside_top20": 533,
+  "adjacent_rank_pairs_in_top20_with_overlapping_intervals": 1.0,
+  "best_hub": {
+   "name": "Bulaq Dakrur",
+   "profit_median": 16405.99083209359,
+   "lo": 1897.6970511447664,
+   "hi": 58999.70737814347,
+   "rank_range": [
+    1,
+    241
+   ]
+  }
+ },
+ "alpha0.2": {
+  "demand_factor": 2.416882626217138,
+  "hubs_robustly_profitable_lower_gt0": 12,
+  "hubs_profitable_at_median": 59,
+  "hubs_possibly_profitable_upper_gt0": 229,
+  "top20_confidently_in_top20": 0,
+  "top20_not_separable": 20,
+  "hubs_confidently_outside_top20": 717,
+  "adjacent_rank_pairs_in_top20_with_overlapping_intervals": 1.0,
+  "best_hub": {
+   "name": "Bulaq Dakrur",
+   "profit_median": 16405.99083209359,
+   "lo": 5752.635354301831,
+   "hi": 42593.69301024012,
+   "rank_range": [
+    1,
+    63
+   ]
+  }
+ },
+ "paid_egress_share_conformal": {
+  "n_blocks": 62,
+  "global_share": 0.06020220588235294,
+  "alpha0.1": {
+   "heldout_cov_by_fold": [
+    1.0,
+    1.0,
+    0.6666666666666666,
+    1.0,
+    1.0
+   ],
+   "mean_cov": 0.9333333333333332,
+   "halfwidth": 0.08065709370756846,
+   "interval": [
+    -0.018176429291395575,
+    0.14313775812374135
+   ]
+  },
+  "alpha0.2": {
+   "heldout_cov_by_fold": [
+    0.9285714285714286,
+    1.0,
+    0.6,
+    1.0,
+    0.6666666666666666
+   ],
+   "mean_cov": 0.839047619047619,
+   "halfwidth": 0.062480664416172886,
+   "interval": [
+    0.0,
+    0.12496132883234577
+   ]
+  }
+ }
+}
